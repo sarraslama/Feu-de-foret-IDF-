@@ -93,12 +93,13 @@ Risque de ré-identification par croisement : les données reçues sont des donn
 
 | Source | Ce qui change dans le temps | Exemple | Ce que l'on garde |
 |---|---|---|---|
-| BDIFF | Nouveaux événements, corrections de fiches, changement de critères d'export et potentiellement de formulaire | Export reçu jusqu'au 31/12/2025; mention de l'ancienne version de formulaire; 347 événements | Chaque export original, date de réception, critères, nom, empreinte/version, puis données transformées séparément. |
-| Météo des forêts | Nouveaux millésimes, publications quotidiennes et horizons J+1/J+2; corrections éventuelles | Archive 2024 fournie, dates de publication et deux horizons | Fichiers annuels immuables, date de récupération, version/source, timestamp original et dates de validité dérivées. |
-| MOS | Nouveaux millésimes et changements de classe/géométrie | Fichier intitulé MOS 2021 et 2025; champ `mos2025` uniforme à contrôler | Chaque millésime et fichier original; conserver classe et géométrie sans écraser le millésime précédent. |
-| Artificialisation | Millésimes de mesure et évolution des flux | Comparaison millésimes 2018 et 2021 dans les fichiers reçus | Fichier original par millésime, dates de récupération, version, variables calculées et valeurs précédentes. |
+| BDIFF | Nouveaux feux, corrections de fiches, critères d'export | Export « jusqu'au 2025-12-31 » ; ancien formulaire mentionné | Chaque export brut daté + empreinte SHA-256 (`data/raw/README.md`), jamais écrasé |
+| MDF | Un fichier par saison | 2024, 2025, 2026 ; colonnes et séparateurs différents | Un fichier par saison, immuable ; date de publication UTC brute + dates de validité dérivées |
+| MOS | Nouveau millésime (~4 ans) | 2021 et 2025 dans le même fichier | Fichier d'origine + empreinte ; pas d'écrasement d'un millésime |
+| Artificialisation | Millésimes et flux | 2017/2018 → 2021 | Fichier d'origine ; millésimes en colonnes |
+| Modèle | Recalcul à chaque exécution | `data/mart/` | Versionné dans Git (l'historique des commits garde chaque état) |
 
-Principe : les données brutes ne sont jamais écrasées. Une nouvelle version est ajoutée, et le pipeline doit pouvoir être relancé à partir des fichiers archivés sans rappeler une source externe.
+Principe : on ajoute une version, on n'écrase jamais. `python run_pipeline.py` reconstruit tout depuis `data/raw/` sans appel réseau.
 
 ## 9. Entrées attendues et qualité
 
@@ -141,18 +142,18 @@ Ce que ces indicateurs de qualité ne permettent pas d'affirmer : une complétud
 
 ## 10. Architecture
 
-Schéma : `docs/architecture.md` (diagramme Mermaid).
+Schéma Mermaid et modèle en étoile : `docs/architecture.md`.
 
-| Couche | Rôle | Contenu envisagé | Outil | Questions servies |
+| Couche | Rôle | Contenu | Outil | Questions servies |
 |---|---|---|---|---|
-| Sources | Données reçues de producteurs / exports | BDIFF, Météo des forêts, MOS, artificialisation; sources manquantes demandées | Téléchargement/export manuel; source/API si validée | Q1–Q4 selon source |
-| Données brutes | Conservées sans modification | Fichiers d'origine, métadonnées, date d'import, critères d'extraction, empreinte | Git pour documentation/scripts; stockage de fichiers versionnés ou dépôt de données selon taille/licence | Toutes, reproductibilité |
-| Données nettoyées | Types, formats, clés, doublons et manquants contrôlés | Dates normalisées; codes INSEE en chaîne; surfaces numériques; valeurs manquantes préservées; contrôles de qualité | Python/pandas (proposition), scripts reproductibles | Q1–Q4 |
-| Données consolidées | Sources croisées au même grain | Table incendie événement; table territoire/commune; table département-date-danger; table commune-millésime artificialisation; MOS polygonal contrôlé | Python/pandas; jointures par code INSEE, département et date; SIG si analyse spatiale | Q1, Q2, Q3; contexte Q4 |
-| Données prêtes pour l'analyse | Tables agrégées et features explicites | Agrégats commune/département/année/mois/heure; jours-départements avec feu recensé; matrices de confusion J+1 et J+2; scénarios de seuil; indicateurs de territoire | Python; exports CSV/Parquet si outil validé | Q1–Q4 |
-| Restitution | Résultats lisibles et reproductibles | Cartes, tableaux, graphiques temporels, matrices de confusion et comparaison de scénarios; synthèse des limites | Notebook/outil de visualisation gratuit à choisir | Q1–Q4 |
+| Sources | Ce que l'on reçoit | BDIFF, MDF 2024–2026, MOS forêts 2025, artificialisation | Exports CSV | Q1–Q4 |
+| Données brutes | Conservées sans modification | `data/raw/` + empreintes SHA-256 ; MOS hors Git | Dossier + Git | Toutes (reproductibilité) |
+| Données nettoyées | Types, formats, doublons, manquants | `data/clean/` : incendies, MDF harmonisée avec dates de validité, artificialisation IDF, MOS agrégé par commune ; contrôles RQ1–RQ10 | Python / pandas (`pipeline/clean.py`, `quality.py`) | Q1–Q4 |
+| Données consolidées | Sources croisées au même grain | `fait_incendies` (feu + niveau MDF prévu du jour) ; `fait_jour_departement` (département × jour : niveaux J+1/J+2 + feux) ; `dim_commune` (artificialisation + forêt + feux) | `pipeline/mart.py` | Q1 (commune), Q2 (feu daté), Q3 (jour × département) |
+| Données prêtes pour l'analyse | Ce que lisent les indicateurs | `data/mart/` (étoile : 2 faits, 4 dimensions) ; `kpi/resultats/` | `pipeline/kpi.py` | Q1–Q4 |
+| Restitution | Ce que lit le commanditaire | Tableau de bord Power BI (5 pages), fiches d'indicateurs | Power BI Desktop (`docs/restitution-powerbi.md`) | Q1–Q4 |
 
-Hypothèses : commencer par une chaîne locale de fichiers CSV et scripts Python plutôt que par une infrastructure cloud ou un ETL complexe. Les données brutes sont archivées avant toute transformation. Les scripts doivent pouvoir reproduire les tables analytiques à partir des archives sans re-télécharger les sources. Les jointures doivent respecter le grain : événement, commune, département-date ou commune-millésime; aucune jointure ne doit être faite uniquement sur un nom de commune.
+Hypothèses : une chaîne locale de fichiers CSV et de scripts Python suffit au volume (moins de 50 000 lignes hors MOS). Pas de base de données ni d'outil d'orchestration : un seul point d'entrée (`run_pipeline.py`) et des tests (`tests/`). Les jointures respectent le grain (feu, commune, département × jour) et ne se font jamais sur un nom.
 
 ## 11. Contraintes
 
@@ -170,15 +171,13 @@ Hypothèses : commencer par une chaîne locale de fichiers CSV et scripts Python
 
 | Jalon | Couche | Responsable | Date | Preuve qu'il est atteint |
 |---|---|---|---|---|
-| Valider questions, sources et matrice | Cadrage | Chef·fe de projet + responsable sources | 20–24 novembre 2026 (à confirmer) | `docs/specification.md` relu; matrice complète; sources référencées |
-| Finaliser fiches, manques et décisions | Cadrage/qualité | Responsable sources + qualité | 24–27 novembre (à confirmer) | Fiches sources à jour; décisions numérotées dans le journal |
-| Archiver et profiler les sources | Brutes/qualité | Responsable qualité | 27 novembre–1 décembre (à confirmer) | Script de profil; rapports qualité reproductibles; données brutes archivées |
-| Construire le nettoyage et les clés | Nettoyées | Responsable pipeline | 1–4 décembre (à confirmer) | Tables normalisées; tests de clés, dates, doublons et valeurs passent |
-| Consolider les sources | Consolidées | Responsable pipeline + membres concernés | 4–7 décembre (à confirmer) | Tables jointes au grain défini; tests de jointure et contrôles de cardinalité |
-| Produire les analyses et restitution v0 | Analyse/restitution | Membres par Q1–Q4; chef·fe de projet coordonne | 7–10 décembre (à confirmer) | Graphiques/tableaux reproductibles; résultats et limites documentés |
-| Vérifier, fusionner et préparer soutenance | Livraison | Tous; relecteurs par rôle | 10–11 décembre 2026 | PR relues/fusionnées; dépôt complet; démo reproductible; préparation soutenance |
-
-Ce qui est prévu pendant les trois semaines sans cours : à préciser par le groupe selon les dates de calendrier et la disponibilité. Les jalons proposés sont une trame de travail, pas un planning validé.
+| Questions, sources, matrice validées | Cadrage | Cheffe de projet + responsable sources | 24/11/2026 | `docs/sources/matrice.md` et journal dans `main` |
+| Spécification v1 | Cadrage | Tous | 20/11/2026 | tag `spec-v1` |
+| Données brutes archivées et profilées | Brutes / qualité | Responsable qualité | 01/12/2026 | `docs/qualite/profil-sources.md` généré par `scripts/profil_sources.py` |
+| Nettoyage et clés | Nettoyées | Responsable pipeline | 04/12/2026 | `pytest` : `test_cle_incendie_unique`, `test_codes_geographiques_formates`, `test_mdf_harmonise` passent |
+| Consolidation au grain | Consolidées | Responsable pipeline | 07/12/2026 | `test_grain_fait_jour_departement` passe (0 doublon, 39 feux IDF comptés) ; `data/mart/` chargé |
+| Indicateurs et restitution v0 | Analyse / restitution | Chaque membre sur sa question ; cheffe de projet coordonne | 09/12/2026 | `kpi/resultats/` à jour ; `.pbix` avec les 5 pages |
+| Relecture, fusion, répétition | Livraison | Tous | 10–11/12/2026 | PR fusionnées ; tag `v1.0` ; démo `python run_pipeline.py` en direct |
 
 ## 13. Glossaire
 
