@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Données
+# Le MOS (~66 Mo) dépasse la taille raisonnable pour Git : il est conservé hors dépôt
+# (voir data/raw/README.md et la décision D-013 du journal).
+data/raw/mos-occupation-du-sol-*.csv
+# Couche "nettoyée" : régénérée par le pipeline, non versionnée
+data/clean/*
+!data/clean/.gitkeep
+
+# Power BI / système
+*.pbix.bak
+.DS_Store
+Thumbs.db
