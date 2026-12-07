@@ -1,0 +1,8 @@
+jour_semaine,nom_jour,nb_incendies,surface_brulee_ha,part_pct
+0,Lundi,42,27.4684,12.103746
+1,Mardi,58,22.109,16.714697
+2,Mercredi,65,97.0008,18.731988
+3,Jeudi,40,16.707,11.527378
+4,Vendredi,44,48.9477,12.680115
+5,Samedi,47,25.1555,13.544669
+6,Dimanche,51,45.9309,14.697406
