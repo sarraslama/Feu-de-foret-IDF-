@@ -1,32 +1,38 @@
 ---
-updated: 2026-11-20
-version: draft-1
+updated: 2026-12-07
+version: v2 (remplace spec-v1 du 2026-11-20 — changements : journal D-006, D-009, D-015, D-016)
 ---
 
-# Spécification — Île-de-France
+# Spécification — Île-de-France (focus Seine-et-Marne)
 
-Groupe :
- Chef de projet : BOUHADAD FATIHA
- Responsable pipeline et modèle : SLAMA SARRA
- Responsable qualité et conformité : KENANE YASSMINE
- Responsable sources : MARAGHNI TAKWA
+Groupe · Version du 2026-12-07
 
- 
+| Rôle | Membre |
+|---|---|
+| Cheffe de projet | Fatiha Bouhadad |
+| Responsable pipeline et modèle | Sarra Slama |
+| Responsable qualité et conformité | Yassmine Kenane |
+| Responsable sources | Takwa Maraghni |
 
 ## 1. La décision
 
-Le commanditaire est la Direction du SDIS 77, dans le cadre d'une étude portant sur l'ensemble de l'Île-de-France. Le projet doit éclairer la préparation de la prévention et de la surveillance des feux de forêt : caractériser les territoires et les périodes concernés, évaluer la concordance du danger Météo des forêts avec les incendies recensés et orienter la réflexion sur les moyens. Une première restitution est attendue pour la soutenance du 11 décembre 2026 ; les conclusions devront distinguer les résultats descriptifs des recommandations opérationnelles qui nécessitent une validation du SDIS.
+Le commanditaire est la direction du SDIS 77 (Seine-et-Marne), qui prépare la saison des feux 2027. La décision à éclairer : **où et quand concentrer la prévention et la surveillance, et sur quel niveau de la Météo des forêts déclencher les renforts**. Première restitution à la soutenance du 11 décembre 2026 ; les résultats descriptifs y sont séparés des recommandations, qui restent à valider par le SDIS.
 
 ## 2. Les questions retenues
 
+Ce fichier est la référence des questions pour tout le dépôt : les autres documents citent Q1 à Q4.
+
 | N° | Question | Décision qu'elle éclaire | Proposée par |
 |---|---|---|---|
-| Q1 | Quelles sont les caractéristiques des zones les plus touchées par les incendies en Île-de-France ? | Repérer les territoires à examiner en priorité pour la prévention et la surveillance. | Groupe — attribution à confirmer |
-| Q2 | À quelles périodes et à quels moments de la journée les départs de feux sont-ils les plus fréquents en Île-de-France ? | Décrire la saisonnalité et les créneaux horaires pour préparer l'organisation de la surveillance. | Groupe — attribution à confirmer |
-| Q3 | Quelle est l'ampleur des faux positifs et des faux négatifs associés au seuil actuel de la Météo des forêts ? | Évaluer la concordance entre niveaux de danger et incendies recensés ; éclairer l'examen du seuil, sans décider seule d'un seuil opérationnel. | Sarra — à confirmer en groupe |
-| Q4 | Comment répartir au mieux les budgets et les moyens opérationnels limités pour protéger les zones et périodes à risque ? | Éclairer des scénarios d'allocation et leur faisabilité, sous validation du commanditaire. | Groupe — attribution à confirmer |
+| **Q1** | Quelles sont les communes les plus touchées par les incendies en Seine-et-Marne, et qu'est-ce qui les caractérise (surface boisée, artificialisation) par rapport au reste de l'IDF ? | Liste des zones prioritaires pour la prévention et la surveillance. | Groupe (analyse de la commande collective, rédigée surtout par Fatiha Bouhadad) |
+| **Q2** | À quelles périodes de l'année et à quels moments de la journée les feux sont-ils le plus souvent signalés en Seine-et-Marne ? | Calendrier et créneaux des patrouilles et guets. | Groupe (à compléter) |
+| **Q3** | Quelle est l'ampleur des faux positifs et des faux négatifs de la Météo des forêts en Seine-et-Marne, selon le seuil retenu (niveau 2, 3 ou 4) ? | Choix du niveau qui déclenche les renforts ; sans décider seul d'un seuil opérationnel. | Sarra Slama |
+| **Q4** | Quel ciblage (communes × mois × créneau horaire) couvre la plus grande part des feux pour le plus petit effort de surveillance ? | Scénarios d'organisation des moyens, à chiffrer avec le SDIS. | Groupe (à compléter) |
 
-Questions écartées : aucune question écartée n'a été documentée à ce stade. Toute exclusion ou reformulation devra être consignée dans `docs/journal-des-decisions.md` avec sa raison et son coût.
+Questions écartées ou reformulées :
+
+- Q4 initiale « Comment répartir au mieux un budget… » : **reformulée** faute de données de budget, d'effectifs et de coûts (D-015).
+- Périmètre « Île-de-France » des questions de la v1 : **recentré sur le 77** avec l'IDF en comparaison (D-001).
 
 ## 3. Les sources retenues
 
@@ -181,18 +187,39 @@ Hypothèses : une chaîne locale de fichiers CSV et de scripts Python suffit au 
 
 ## 13. Glossaire
 
-Lien : `docs/glossaire.md` · Nombre de termes : à compter après relecture · Termes encore « à vérifier » : seuil officiel Météo des forêts, codes niveaux, convention J+1/J+2, type de feu F, MOS 79 postes, clé BDIFF.
+Lien : `docs/glossaire.md` · Nombre de termes : 27 · Termes encore « à vérifier » : Guet (définition SDIS 77), Seuil d'alerte (seuil réellement utilisé par le SDIS).
 
-Termes à vérifier / ajouter au glossaire : BDIFF, Météo des forêts, MOS, artificialisation, code INSEE, grain, clé composite, faux positif, faux négatif, sensibilité, spécificité, précision, J+1, J+2, historisation, données brutes, données consolidées.
+## Indicateurs
+
+Fiches complètes : `kpi/02_fiches_indicateurs.md` ; objectifs : `kpi/01_diagnostic_objectifs.md`.
+
+| Question | Indicateur | Formule | Grain | Période | Sources | Seuil qui déclenche une décision |
+|---|---|---|---|---|---|---|
+| Q3 | **I-Q3a** Taux de feux un jour sous le seuil (principal) | feux un jour de niveau J+1 < N / feux de la saison MDF | département × jour | saisons 2024–2025 | BDIFF × MDF | > 50 % : le niveau MDF ne suffit pas à décider des renforts |
+| Q3 | I-Q3b Part des jours en alerte sans feu (contrepoids) | jours ≥ N sans feu / jours ≥ N | département × jour | 2024–2025 | BDIFF × MDF | > 80 % : ne pas abaisser N |
+| Q1 | I-Q1 Part des feux dans les K communes prioritaires | feux dans le top K / feux du 77 | commune | 2006–2025 | BDIFF, MOS, artificialisation | ≥ 70 % avec K ≤ 10 : cibler ces communes |
+| Q2 | I-Q2 Part des feux dans la fenêtre mois × créneau | feux dans la fenêtre / feux du 77 | feu | 2006–2025 | BDIFF | ≥ 75 % : fenêtre de surveillance renforcée |
+| Q4 | I-Q4 Couverture d'un scénario / effort en temps | feux couverts / feux ; (mois/12) × (heures/24) | feu | 2006–2025 | BDIFF | scénario retenu si couverture ≥ 3 × effort |
+
+Indicateur souhaité mais impossible : coût par feu évité (aucun budget ni coût, D-015) → on publie l'effort en temps et on demande les coûts au SDIS.
+
+## Restitution
+
+| Indicateur | Lecteur | Décision qu'il éclaire | Forme | Ce qu'elle laisse invisible |
+|---|---|---|---|---|
+| I-Q3a + I-Q3b | Direction SDIS 77 | Niveau MDF de déclenchement | Deux cartes KPI côte à côte + segment de seuil + volume de feux | Feux hors saison MDF, feux non recensés |
+| I-Q1 | Chefs de centre | Zones de prévention | Carte des communes + barres top 10 | Fréquentation, accès, type de végétation |
+| I-Q2 | Chefs de centre | Calendrier des patrouilles | Colonnes par mois et par heure | Heure réelle de départ |
+| I-Q4 | Direction | Scénario de moyens | Nuage effort / couverture | Coûts, effectifs |
 
 ## 14. Limites connues
 
-- La base BDIFF reçue contient les événements selon les critères de l'export (Île-de-France, type F) et ne garantit pas l'exhaustivité de tous les départs de feu.
-- Les champs descriptifs BDIFF sont très incomplets; `Type de peuplement` est entièrement vide dans l'extraction.
-- L'heure de première alerte n'est pas nécessairement l'heure exacte du départ de feu; sa convention doit être documentée.
-- L'archive Météo des forêts fournie ne couvre que 2024; les codes de niveaux et le seuil officiel ne sont pas documentés dans le CSV. La première analyse de Q3 est exploratoire et sépare J+1/J+2.
-- Le champ MOS 2025 est uniforme (code 1) dans le fichier reçu et doit être vérifié avant analyse d'évolution.
-- L'artificialisation décrit une évolution territoriale, pas un risque direct d'incendie.
-- Les données de budget, moyens, coûts, plannings et interventions ne sont pas fournies; Q4 ne pourra pas produire une optimisation opérationnelle ou financière mesurée sans elles.
-- Une corrélation territoriale ou temporelle ne démontre pas de causalité.
-- Les résultats et recommandations doivent être validés par le commanditaire; la spécification pourra évoluer et tout changement sera inscrit dans le journal des décisions.
+- La BDIFF recense les feux selon les critères de l'export (IDF, type F) ; elle ne garantit pas l'exhaustivité des départs de feu ni des interventions du SDIS.
+- Q3 repose sur deux saisons (2024–2025) et 36 feux en Seine-et-Marne ; en 2024 le 77 est resté au niveau 1 tous les jours. Les taux sont des ordres de grandeur, pas une performance établie de l'indice.
+- 36 % des feux du 77 ont lieu hors de la saison MDF : l'indice ne peut rien en dire.
+- L'indice est départemental ; les feux du 77 sont concentrés sur la forêt de Fontainebleau.
+- L'heure de première alerte n'est pas l'heure de départ du feu.
+- Le MOS reçu ne contient que les forêts 2025 : pas de mesure de la déforestation ni des autres usages du sol.
+- L'artificialisation décrit le territoire, pas un risque de feu.
+- Sans budget, coûts ni effectifs, Q4 donne des scénarios de couverture, pas une allocation optimale.
+- Corrélation ne veut pas dire causalité ; les recommandations doivent être validées par le SDIS 77.
