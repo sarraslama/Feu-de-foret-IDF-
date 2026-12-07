@@ -1,15 +1,331 @@
 # Glossaire — Île-de-France / Seine-et-Marne
 
+Dernière mise à jour : 2026-12-07
 
-| Terme | Définition | Sources et colonnes | Divergences | Règle retenue | Unité ou granularité | Exemple | Statut | Origine de la définition | Ajouté par |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Artificialisation des sols** | Transformation d'un sol naturel, agricole ou forestier en espace artificialisé (bâti, infrastructures, revêtements imperméables ou aménagés), évaluée en surface ou en part du territoire. | `artif-commune.csv` (`commune_code`, `nom`, `millesimes_1`, `pourcent_artif_1`, `surface_artif_1`, `millesimes_2`, `pourcent_artif_2`, `surface_artif_2`, `flux_surface_1_2`, `flux_percent_1_2`, `commune_surface`) ; `artif-departement.csv` (`departement_code`, `nom`, `millesimes_1`, `pourcent_artif_1`, `surface_artif_1`, `millesimes_2`, `pourcent_artif_2`, `surface_artif_2`, `flux_surface_1_2`, `flux_percent_1_2`) ; couche MOS (`mos2021`, `Poste 2021`, `mos2025`, `Poste 2025`). | Les couples de millésimes comparés varient selon les territoires (2017–2021 en Seine-et-Marne vs 2018–2021 ou 2019–2022 ailleurs) ; les surfaces sont en m² décimaux tandis que le MOS détaille des postes thématiques. | Retenir le millésime le plus récent (`_2`) pour les analyses statiques et les champs `flux_surface_1_2` / `flux_percent_1_2` pour mesurer l'évolution entre deux dates (décision 001 du journal). | Mètre carré (m²) ou pourcentage (%) ; commune, département ou intervalle entre deux millésimes. | En Seine-et-Marne (`77`), la part artificialisée passe de `11,80 %` (`2017`) à `12,04 %` (`2021`), soit un flux de `+0,24` point. | Validé | Données d'artificialisation des sols et décision du groupe | Prénom Nom, 2026-11-19 |
-| **Commune** | Plus petite collectivité territoriale de base en France, identifiée par un code officiel unique et un nom administratif. | `Incendies.csv` (`Code INSEE`, `Nom de la commune`) ; couche MOS (`insee`) ; `artif-commune.csv` (`commune_code`, `nom`). | Le nom de colonne varie (`Code INSEE`, `insee`, `commune_code`) et les codes peuvent être lus comme des entiers ou du texte selon l'outil d'importation. | Normaliser l'identifiant communal sur 5 caractères (code INSEE) en format texte avant toute jointure entre fichiers (décision 002 du journal). | Une commune ; observation ponctuelle ou annuelle. | Fontainebleau correspond au code `77186` dans `Incendies.csv` et `artif-commune.csv`. | Validé | Codification administrative INSEE et décision du groupe | Prénom Nom, 2026-11-19 |
-| **Danger élevé (Météo des forêts)** | Niveau d'alerte ou de vigilance supérieur à un niveau de base, indiquant des conditions météorologiques et de sécheresse de la végétation favorables à l'éclosion et à la propagation des incendies. | `mdf_2024.csv`, `mdf_2025.csv`, `mdf_2026.csv` (`niveau_j1`, `niveau_j2`). | Les niveaux sont codés numériquement (`1`, `2`, `3` en 77, jusqu'à `4` au national) sans libellé textuel explicite (« danger élevé » pouvant désigner le niveau 2, 3 ou 4 selon l'interlocuteur). | Ne pas employer l'expression « danger élevé » sans préciser le numéro de niveau (`niveau_j1` ou `niveau_j2`) et le seuil retenu dans l'analyse (décision 003 du journal). | Niveau ordinal entier par jour et par département (`J1` et `J2`). | Dans `mdf_2026.csv` pour le `77`, des journées atteignent `niveau_j1 = 3`, alors que `mdf_2024.csv` n'enregistre que `niveau_j1 = 1`. | À vérifier | Documentation Météo des forêts et décision du groupe | Prénom Nom, 2026-11-19 |
-| **Date de première alerte** | Moment précis (date et heure) auquel le départ d'un incendie est signalé pour la première fois et enregistré dans le suivi. | `Incendies.csv` (`Date de première alerte`, `Année`). | Exprimée en heure locale sans fuseau horaire dans `Incendies.csv`, alors que `date` dans les fichiers Météo des forêts est au format ISO UTC (`Z`) à des heures variables (`16:00:00Z` en 2024, `14:50:06Z` en 2025, `14:50:07Z` en 2026). | Conserver la valeur brute d'origine et convertir les horodatages en fuseau `Europe/Paris` lors des analyses horaires et des rapprochements journaliers (décision 004 du journal). | Horodatage (date et heure) ; événement d'incendie. | L'incendie n° `591` à Roissy-en-Brie (`77390`) a une date de première alerte au `2012-03-26 17:42:00`. | Validé | Historique des incendies et décision du groupe | Prénom Nom, 2026-11-19 |
-| **Département** | Circonscription administrative française servant de maille de référence pour les bulletins quotidiens de Météo des forêts et l'agrégation territoriale des indicateurs. | `Incendies.csv` (`Département`) ; `mdf_2024.csv`, `mdf_2025.csv`, `mdf_2026.csv` (`num_dep`, `nom_dep`, `dep_nom`) ; `artif-commune.csv`, `artif-departement.csv` (`departement_code`, `nom`). | Colonne libellée `nom_dep` en 2024/2026 vs `dep_nom` en 2025 ; zéro initial présent en 2026 (`01`) vs absent en 2024–2025 (`1`) ; séparateur virgule en 2024–2025 vs point-virgule en 2026 ; écart possible avec un périmètre opérationnel de secours. | Utiliser le code départemental normalisé (`77` pour la Seine-et-Marne) comme clé de rattachement départemental après uniformisation des formats d'import (décision 005 du journal). | Un département ; jour ou période. | Le code `77` désigne `Seine-et-Marne` dans `mdf_2024.csv` à `mdf_2026.csv` et `artif-departement.csv`. | Validé | Documentation des jeux de données et décision du groupe | Prénom Nom, 2026-11-19 |
-| **Faux négatif (alerte incendie)** | Cas où un incendie survient alors que le niveau ou le seuil d'alerte retenu de la Météo des forêts n'a pas déclenché d'alerte. | Croisement entre `Incendies.csv` (`Date de première alerte`, `Département`) et `mdf_2024.csv`, `mdf_2025.csv`, `mdf_2026.csv` (`date`, `num_dep`, `niveau_j1`, `niveau_j2`). | Le décompte dépend du seuil choisi pour l'alerte (`niveau_j1 >= 2` ou `>= 3`), de la fenêtre calendaire couverte par les fichiers météo et de l'écart d'échelle entre indice départemental et feu localisé. | Calculer les faux négatifs uniquement sur les journées présentes dans les fichiers Météo des forêts en précisant le seuil et la règle de jointure journalière (décision 006 du journal). | Jour-département ; période couverte par la Météo des forêts. | En Seine-et-Marne (`77`) sur la couverture MDF 2024–2026, des incendies se sont produits des jours où `niveau_j1 = 1` ou `2`. | À vérifier | Méthodologie d'évaluation du risque du projet | Prénom Nom, 2026-11-19 |
-| **Faux positif (alerte incendie)** | Cas où le niveau de la Météo des forêts atteint ou dépasse le seuil d'alerte retenu sans qu'aucun incendie ne soit enregistré sur le territoire et la journée considérés. | Croisement entre `mdf_2024.csv`, `mdf_2025.csv`, `mdf_2026.csv` (`date`, `num_dep`, `niveau_j1`, `niveau_j2`) et `Incendies.csv` (`Date de première alerte`, `Département`). | L'absence d'incendie dans `Incendies.csv` reflète la base filtrée (`Type de feu : F`) et ne prouve pas l'absence de tout départ de feu ou d'intervention ; le volume varie aussi selon le seuil retenu. | Présenter le nombre de faux positifs et leur part parmi les jours d'alerte, en distinguant l'absence de sinistre enregistré de l'absence de risque météo (décision 007 du journal). | Jour-département ; période couverte par la Météo des forêts. | En Seine-et-Marne (`77`) sur la couverture MDF 2024–2026, la majorité des journées avec `niveau_j1 >= 2` n'ont pas de feu dans `Incendies.csv`. | À vérifier | Méthodologie d'évaluation du risque du projet | Prénom Nom, 2026-11-19 |
-| **Feu de forêt** | Événement d'incendie recensé dans la base selon les critères de sélection du fichier (notamment `Type de feu : F` en Île-de-France), susceptible d'affecter des surfaces boisées ou d'autres milieux associés. | `Incendies.csv` (`Numéro`, `Année`, `Département`, `Code INSEE`, `Nom de la commune`, `Date de première alerte`, `Nature`, `Précision de la donnée`, en-tête `Type de feu : F`). | Selon les sources, le terme désigne un départ de feu, un incendie sous filtre `Type de feu : F` ou toute intervention incendie ; le fichier signale aussi des lignes issues d'un ancien formulaire ou `Données partielles ou non valides`. | Définir chaque indicateur à partir d'un événement identifié par `Numéro` dans `Incendies.csv` (`Type de feu : F`), en mentionnant les lignes partielles ou non valides (décision 008 du journal). | Un incendie (`Numéro`) ; événement daté. | L'incendie n° `592` à Noisiel (`77337`), daté du `2012-03-28 17:29:00`, figure dans `Incendies.csv` sous le filtre `Type de feu : F`. | Validé | Métadonnées de `Incendies.csv` et décision du groupe | Prénom Nom, 2026-11-19 |
-| **Occupation du sol (MOS)** | Description de la couverture du sol et de l'usage des espaces d'un territoire (boisements, zones agricoles, milieux naturels, espaces bâtis ou aménagés) à un millésime donné. | `mos-occupation-du-sol-2025-and-2021-en-79-postes-de-la-region-ile-de-france.csv` (`mos2021`, `Poste 2021`, `mos2025`, `Poste 2025`, `insee`, `st_area_sh`, `st_length_`, `Geo Point`, `Geo Shape`). | Encodage avec BOM UTF-8, géométries polygonales et, dans l'extrait vérifié en Seine-et-Marne, uniquement le poste `Bois ou forêts` (`mos2025 = 1`) ; `st_area_sh` est exprimée en m² à convertir en hectares. | Utiliser `st_area_sh` et vérifier l'exhaustivité des postes d'occupation du sol sur le territoire étudié avant d'interpréter des parts relatives (décision 009 du journal). | Polygone géographique (surface en m² ou ha, longueur en m) rattaché à un code INSEE (`insee`). | Un polygone rattaché à `insee = 78029` avec `mos2025 = 1` correspond au poste `Bois ou forêts` (`1840,86` m²). | À vérifier | Données MOS d'Île-de-France et décision du groupe | Prénom Nom, 2026-11-19 |
-| **Surface parcourue** | Superficie totale touchée par le feu lors d'un incendie, ventilée selon les différentes catégories de surfaces (forêt, autres terres boisées, surfaces naturelles hors forêt, surfaces agricoles, surfaces non boisées artificialisées, etc.). | `Incendies.csv` (`Surface parcourue (m2)`, `Surface forêt (m2)`, `Surface maquis garrigues (m2)`, `Autres surfaces naturelles hors forêt (m2)`, `Surfaces agricoles (m2)`, `Autres surfaces (m2)`, `Surface autres terres boisées (m2)`, `Surfaces non boisées naturelles (m2)`, `Surfaces non boisées artificialisées (m2)`, `Surfaces non boisées (m2)`, `Précision des surfaces`). | Exprimée en m² dans le fichier alors que l'hectare (`1 ha = 10 000 m²`) est l'unité d'usage en gestion forestière ; plusieurs colonnes de détail sont vides ou nulles ; `Précision des surfaces` distingue `Estimées` et `Mesurées`. | Garder le mètre carré dans les calculs bruts, convertir en hectares (`m2 / 10000`) pour les synthèses et signaler la part de surfaces `Estimées` (décision 010 du journal). | Mètre carré (m²) dans la source, convertible en hectare (ha) ; par incendie. | L'incendie n° `592` à Noisiel (`77337`) affiche `10000` m² (`1,00` ha) parcourus, dont `10000` m² en forêt (`Estimées`). | Validé | Historique des incendies (`Incendies.csv`) et décision du groupe | Prénom Nom, 2026-11-19 |
+Une section par terme, dans l'ordre alphabétique. Un terme n'est jamais supprimé : il passe au statut « obsolète » avec la raison et la date. Les décisions citées renvoient à `docs/journal-des-decisions.md`.
+
+> Les entrées de la v0 (19/11) avaient pour auteur « Prénom Nom » : le groupe doit indiquer qui les a proposées.
+
+## Artificialisation des sols
+
+- **Définition :** transformation d'un sol naturel, agricole ou forestier en espace bâti, revêtu ou aménagé, mesurée en surface ou en part du territoire.
+- **Sources et colonnes :** `artif-commune.csv` (`pourcent_artif_1`, `pourcent_artif_2`, `flux_surface_1_2`, `commune_surface`) ; `artif-departement.csv` (mêmes mesures par département).
+- **Divergences :** millésimes 2017 → 2021 en Seine-et-Marne, 2018 → 2021 dans les autres départements d'IDF ; le MOS reçu ne décrit que les forêts et ne mesure donc pas l'artificialisation.
+- **Règle retenue :** millésime 2021 pour les comparaisons statiques ; flux 1 → 2 pour l'évolution, conservé même négatif (D-016).
+- **Unité ou granularité :** % ou m² ; commune ou département, par couple de millésimes.
+- **Exemple :** Seine-et-Marne : 11,80 % en 2017, 12,04 % en 2021 (+0,24 point).
+- **Statut :** validé
+- **Origine de la définition :** données d'artificialisation des sols, décision du groupe
+- **Ajouté par :** Groupe (auteur à préciser), 2026-11-19
+
+## BDIFF
+
+- **Définition :** base nationale qui recense les incendies de forêts déclarés en France ; c'est notre liste de référence des feux.
+- **Sources et colonnes :** `Incendies.csv` (export filtré : Île-de-France, type de feu F, jusqu'au 31/12/2025).
+- **Divergences :** une partie des fiches vient d'un ancien formulaire ; 11 lignes sont « partielles ou non valides ».
+- **Règle retenue :** source de référence pour tout « incendie recensé » (spécification, section 4).
+- **Unité ou granularité :** un incendie.
+- **Exemple :** incendie 2025 à Fontainebleau (77186) le 16/05/2025 à 14h11, 30 000 m² parcourus.
+- **Statut :** validé
+- **Origine de la définition :** métadonnées de l'export BDIFF
+- **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Clé d'un incendie
+
+- **Définition :** identifiant qui permet de désigner un incendie sans ambiguïté.
+- **Sources et colonnes :** `Incendies.csv` (`Année`, `Numéro`) → `id_incendie` dans le modèle.
+- **Divergences :** `Numéro` seul n'est pas unique (1422 et 4399 apparaissent deux fois, sur des années différentes).
+- **Règle retenue :** Année + Numéro (D-008), contrôlé par la règle RQ3.
+- **Unité ou granularité :** un incendie.
+- **Exemple :** `2015-1422` (Recloses) et `2020-1422` (Buthiers) sont deux feux différents.
+- **Statut :** validé
+- **Origine de la définition :** décision du groupe, vérifiée dans le fichier
+- **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Commune
+
+- **Définition :** plus petite collectivité territoriale, identifiée par un code INSEE unique.
+- **Sources et colonnes :** `Incendies.csv` (`Code INSEE`, `Nom de la commune`) ; MOS (`insee`) ; `artif-commune.csv` (`commune_code`, `nom`).
+- **Divergences :** le nom de colonne change selon la source ; le code peut être lu comme un nombre et perdre son zéro initial.
+- **Règle retenue :** code INSEE en texte sur 5 caractères avant toute jointure ; jamais de jointure sur le nom (D-002). Référentiel communal : `artif-commune.csv` (RQ7).
+- **Unité ou granularité :** une commune.
+- **Exemple :** Fontainebleau = `77186` dans les trois sources.
+- **Statut :** validé
+- **Origine de la définition :** codification INSEE, décision du groupe
+- **Ajouté par :** Groupe (auteur à préciser), 2026-11-19
+
+## Couches de données (brutes, nettoyées, consolidées, prêtes pour l'analyse)
+
+- **Définition :** étapes successives du pipeline : les fichiers tels que reçus (brutes), corrigés dans leurs formats (nettoyées), croisés au même grain (consolidées), puis organisés pour les indicateurs (prêtes pour l'analyse).
+- **Sources et colonnes :** `data/raw/`, `data/clean/`, `data/mart/`.
+- **Divergences :** aucune.
+- **Règle retenue :** une donnée brute n'est jamais modifiée ; tout est recalculable par `python run_pipeline.py`.
+- **Unité ou granularité :** fichier / table.
+- **Exemple :** `Incendies.csv` (brut) → `data/clean/incendies.csv` → `data/mart/fait_incendies.csv`.
+- **Statut :** validé
+- **Origine de la définition :** cours de modélisation, décision du groupe
+- **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Danger élevé (Météo des forêts)
+
+- **Définition :** niveau 3 (orange) de la Météo des forêts : conditions favorables à l'éclosion et à la propagation des feux. « Très élevé » = niveau 4 (rouge).
+- **Sources et colonnes :** `mdf_2024.csv`, `mdf_2025.csv`, `mdf_2026.csv` (`niveau_j1`, `niveau_j2`).
+- **Divergences :** les fichiers ne contiennent que des codes 1 à 4 ; à l'oral, « danger élevé » peut désigner le niveau 2, 3 ou 4.
+- **Règle retenue :** danger élevé = niveau ≥ 3 ; toujours citer le numéro du niveau et l'horizon (D-003).
+- **Unité ou granularité :** niveau ordinal ; département × jour.
+- **Exemple :** Seine-et-Marne : un seul jour au niveau 3 en 2025 ; 27 bulletins au niveau 3 (J+1) en 2026.
+- **Statut :** validé (passe de « à vérifier » à « validé » le 2026-12-07)
+- **Origine de la définition :** documentation Météo-France (« Archives de la Météo des forêts », data.gouv.fr)
+- **Ajouté par :** Groupe (auteur à préciser), 2026-11-19
+
+## Date de première alerte
+
+- **Définition :** date et heure auxquelles le feu est signalé pour la première fois.
+- **Sources et colonnes :** `Incendies.csv` (`Date de première alerte`).
+- **Divergences :** heure locale sans fuseau, alors que la MDF est en UTC ; ce n'est pas l'heure réelle de départ du feu.
+- **Règle retenue :** valeur brute conservée ; interprétée en heure de Paris (D-004) ; utilisée comme proxy de l'heure de départ (D-011).
+- **Unité ou granularité :** horodatage ; un incendie.
+- **Exemple :** `2012-03-26 17:42:00` à Roissy-en-Brie (77390).
+- **Statut :** validé
+- **Origine de la définition :** historique des incendies, décision du groupe
+- **Ajouté par :** Groupe (auteur à préciser), 2026-11-19
+
+## Département
+
+- **Définition :** circonscription administrative ; maille des bulletins Météo des forêts et du SDIS.
+- **Sources et colonnes :** `Incendies.csv` (`Département`) ; MDF (`num_dep`, `nom_dep` / `dep_nom`) ; artificialisation (`departement_code`).
+- **Divergences :** `dep_nom` en 2025 ; zéro initial seulement en 2026 ; séparateur `,` puis `;` ; le territoire d'un SDIS coïncide ici avec le département 77.
+- **Règle retenue :** code en texte sur 2 caractères (D-005).
+- **Unité ou granularité :** un département.
+- **Exemple :** `77` = Seine-et-Marne dans toutes les sources.
+- **Statut :** validé
+- **Origine de la définition :** documentation des jeux de données, décision du groupe
+- **Ajouté par :** Groupe (auteur à préciser), 2026-11-19
+
+## Faux négatif (alerte incendie)
+
+- **Définition :** jour où au moins un feu est recensé dans le département alors que la Météo des forêts prévoyait un niveau inférieur au seuil d'alerte.
+- **Sources et colonnes :** `fait_jour_departement` (`niveau_prevu_j1`, `niveau_prevu_j2`, `feu_recense`).
+- **Divergences :** dépend du seuil, de l'horizon (J+1 / J+2) et de la date retenue pour le feu ; un feu d'origine humaine un jour de danger faible n'est pas forcément une erreur de l'indice.
+- **Règle retenue :** calculé seulement sur les jours couverts par la MDF et évaluables (2024–2025), pour N = 2, 3, 4 fixés d'avance (D-006, D-007, D-017).
+- **Unité ou granularité :** département × jour.
+- **Exemple :** 77, 2025, J+1, N = 3 : les 24 jours avec feu étaient sous le seuil (24 faux négatifs).
+- **Statut :** validé
+- **Origine de la définition :** méthodologie du projet
+- **Ajouté par :** Groupe (auteur à préciser), 2026-11-19 ; règle complétée par Sarra Slama, 2026-12-07
+
+## Faux positif (alerte incendie)
+
+- **Définition :** jour où le niveau prévu atteint le seuil d'alerte sans qu'aucun feu ne soit recensé dans le département.
+- **Sources et colonnes :** `fait_jour_departement` (`niveau_prevu_j1`, `feu_recense`).
+- **Divergences :** un jour « sans feu » dans la BDIFF peut avoir eu un petit feu non enregistré ; une alerte sans feu peut aussi signifier que la prévention a fonctionné.
+- **Règle retenue :** présenté en nombre et en part des jours en alerte (D-007).
+- **Unité ou granularité :** département × jour.
+- **Exemple :** 77, 2025, J+1, N = 2 : 16 des 22 jours en alerte sans feu recensé (72,7 %).
+- **Statut :** validé
+- **Origine de la définition :** méthodologie du projet
+- **Ajouté par :** Groupe (auteur à préciser), 2026-11-19 ; règle complétée par Sarra Slama, 2026-12-07
+
+## Feu de forêt
+
+- **Définition :** incendie recensé dans la BDIFF sous le filtre « Type de feu : F » ; dans ce projet, « feu », « incendie » et « départ de feu » désignent cet événement.
+- **Sources et colonnes :** `Incendies.csv` (toutes colonnes, en-tête « Type de feu : F »).
+- **Divergences :** la direction parle de départs de feu, d'autres sources d'interventions ; nous n'avons pas les interventions du SDIS.
+- **Règle retenue :** un feu = une ligne BDIFF identifiée par sa clé (D-008) ; lignes partielles conservées et signalées.
+- **Unité ou granularité :** un incendie.
+- **Exemple :** `2012-592`, Noisiel (77337), 28/03/2012, 1 ha.
+- **Statut :** validé
+- **Origine de la définition :** métadonnées BDIFF, décision du groupe
+- **Ajouté par :** Groupe (auteur à préciser), 2026-11-19
+
+## Grain
+
+- **Définition :** ce que représente une ligne d'une table.
+- **Sources et colonnes :** toutes les tables du modèle.
+- **Divergences :** BDIFF = un incendie ; MDF = un département × un bulletin ; MOS = un polygone ; artificialisation = une commune.
+- **Règle retenue :** on ne croise deux tables qu'après les avoir ramenées au même grain (spécification, section 10).
+- **Unité ou granularité :** —
+- **Exemple :** `fait_jour_departement` : une ligne = un département × un jour de validité.
+- **Statut :** validé
+- **Origine de la définition :** cours de modélisation
+- **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Guet
+
+- **Définition :** surveillance d'un territoire (poste fixe ou patrouille) pour détecter vite un départ de feu.
+- **Sources et colonnes :** aucune source reçue.
+- **Divergences :** peut désigner une activité ou un dispositif.
+- **Règle retenue :** hors des données ; intervient dans Q4 comme levier d'action.
+- **Unité ou granularité :** —
+- **Exemple :** —
+- **Statut :** à vérifier (définition SDIS 77 à obtenir)
+- **Origine de la définition :** analyse de la commande
+- **Ajouté par :** Sarra Slama, 2026-11-16
+
+## Horizon J+1 / J+2
+
+- **Définition :** jour pour lequel une prévision Météo des forêts est valable : J+1 = lendemain de la publication, J+2 = surlendemain.
+- **Sources et colonnes :** MDF (`date`, `niveau_j1`, `niveau_j2`) → `date_validite_j1`, `date_validite_j2`.
+- **Divergences :** la colonne `date` est la date de publication (vers 17 h), pas la date de validité.
+- **Règle retenue :** J+1 et J+2 analysés séparément ; date de validité = jour de publication (heure de Paris) + 1 ou + 2.
+- **Unité ou granularité :** jour.
+- **Exemple :** bulletin du 03/06/2025 → J+1 = 04/06/2025, J+2 = 05/06/2025.
+- **Statut :** validé
+- **Origine de la définition :** documentation Météo-France
+- **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Indice
+
+- **Définition :** valeur calculée qui résume un niveau de danger ; il ne prédit pas qu'un feu va se produire.
+- **Sources et colonnes :** MDF (`niveau_j1`, `niveau_j2`).
+- **Divergences :** dans la commande, « indice » et « niveau » sont employés l'un pour l'autre.
+- **Règle retenue :** on parle de « niveau de danger » (1 à 4).
+- **Unité ou granularité :** niveau ordinal.
+- **Exemple :** niveau 2 (modéré).
+- **Statut :** validé
+- **Origine de la définition :** analyse de la commande, documentation Météo-France
+- **Ajouté par :** Sarra Slama, 2026-11-16
+
+## Météo des forêts
+
+- **Définition :** carte publiée chaque jour vers 17 h par Météo-France pendant la saison des feux, qui donne pour chaque département un niveau de danger de 1 à 4 pour le lendemain et le surlendemain.
+- **Sources et colonnes :** `mdf_2024.csv`, `mdf_2025.csv`, `mdf_2026.csv`.
+- **Divergences :** ce n'est ni une vigilance météo, ni un relevé observé, ni une alerte opérationnelle.
+- **Règle retenue :** source de référence pour le niveau de danger (spécification, section 4).
+- **Unité ou granularité :** département × jour.
+- **Exemple :** saison 2026 du 28/05 au 05/10 (bulletins).
+- **Statut :** validé
+- **Origine de la définition :** documentation Météo-France
+- **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Occupation du sol (MOS)
+
+- **Définition :** description de ce qui couvre le sol (bois, cultures, bâti…) à une date donnée.
+- **Sources et colonnes :** MOS (`mos2021`, `Poste 2021`, `mos2025`, `Poste 2025`, `insee`, `st_area_sh`, `Geo Shape`).
+- **Divergences :** le fichier annonce 79 postes, mais l'extrait reçu ne contient que les polygones « Bois ou forêts » en 2025.
+- **Règle retenue :** utilisé pour la surface boisée 2025 par commune ; pas d'analyse des pertes de forêt (D-009).
+- **Unité ou granularité :** polygone (m², converti en ha).
+- **Exemple :** polygone `insee = 78029`, poste « Bois ou forêts », 1 840,86 m².
+- **Statut :** validé
+- **Origine de la définition :** données MOS IDF, décision du groupe
+- **Ajouté par :** Groupe (auteur à préciser), 2026-11-19
+
+## Part des jours en alerte sans feu
+
+- **Définition :** parmi les jours où le niveau prévu atteint le seuil, part de ceux où aucun feu n'est recensé. Contrepoids du taux de feux sur jours sous le seuil.
+- **Sources et colonnes :** `kpi/resultats/q3_confusion_77.csv` (`part_jours_alerte_sans_feu_pct`).
+- **Divergences :** voir « Faux positif ».
+- **Règle retenue :** FP / (VP + FP) ; non lu si aucun jour en alerte.
+- **Unité ou granularité :** % ; département × saison.
+- **Exemple :** 77, 2025, J+1, N = 2 : 72,7 %.
+- **Statut :** validé
+- **Origine de la définition :** cours KPI (K4, garde-fou), fiche d'indicateur I-Q3b
+- **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Saison MDF
+
+- **Définition :** période où la Météo des forêts est publiée (début juin à fin septembre ; 28 mai – 30 septembre en 2026).
+- **Sources et colonnes :** MDF (`date`).
+- **Divergences :** les feux du 77 ont aussi lieu au printemps (89 feux entre mars et mai sur 293).
+- **Règle retenue :** les indicateurs Q3 ne portent que sur la saison MDF (D-017).
+- **Unité ou granularité :** jour.
+- **Exemple :** 2025 : bulletins du 03/06 au 30/09.
+- **Statut :** validé
+- **Origine de la définition :** documentation Météo-France, fichiers MDF
+- **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Scénario de ciblage
+
+- **Définition :** combinaison de communes, de mois et de créneaux horaires où concentrer la surveillance ; on mesure la part des feux passés qu'elle aurait couverts.
+- **Sources et colonnes :** `kpi/resultats/q4_scenarios_ciblage_77.csv`.
+- **Divergences :** ce n'est pas une allocation budgétaire (aucune donnée de coûts, D-015).
+- **Règle retenue :** part des feux couverts comparée à l'effort en temps (mois × heures).
+- **Unité ou granularité :** % des feux du 77, 2006–2025.
+- **Exemple :** toutes communes, mars–septembre, 10h–20h : 75,8 % des feux pour 24,3 % du temps.
+- **Statut :** proposé (à valider avec le SDIS)
+- **Origine de la définition :** décision du groupe
+- **Ajouté par :** Sarra Slama, 2026-12-07
+
+## SDIS
+
+- **Définition :** service départemental d'incendie et de secours ; ici le SDIS 77, commanditaire.
+- **Sources et colonnes :** aucune source de données SDIS reçue.
+- **Divergences :** son territoire d'intervention correspond au département 77.
+- **Règle retenue :** périmètre prioritaire = 77 (D-001).
+- **Unité ou granularité :** département.
+- **Exemple :** SDIS 77 (Seine-et-Marne).
+- **Statut :** validé
+- **Origine de la définition :** code général des collectivités territoriales, analyse de la commande
+- **Ajouté par :** Sarra Slama, 2026-11-16
+
+## Sensibilité et spécificité
+
+- **Définition :** sensibilité = part des jours avec feu qui étaient en alerte ; spécificité = part des jours sans feu qui n'étaient pas en alerte.
+- **Sources et colonnes :** `kpi/resultats/q3_confusion_*.csv`.
+- **Divergences :** calculées sur les jours, pas sur les feux.
+- **Règle retenue :** VP / (VP + FN) et VN / (VN + FP).
+- **Unité ou granularité :** % ; département × saison.
+- **Exemple :** 77, 2025, J+1, N = 2 : sensibilité 25 %, spécificité 83,3 %.
+- **Statut :** validé
+- **Origine de la définition :** statistique (matrice de confusion)
+- **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Seuil d'alerte
+
+- **Définition :** niveau de danger N à partir duquel on considère qu'un jour est « en alerte ».
+- **Sources et colonnes :** paramètre `SEUILS_TESTES` dans `pipeline/config.py`.
+- **Divergences :** le seuil utilisé aujourd'hui par le SDIS 77 n'est pas documenté.
+- **Règle retenue :** N = 2, 3, 4 testés ; référence N = 3 ; fixés avant de voir les résultats (D-007).
+- **Unité ou granularité :** niveau 1 à 4.
+- **Exemple :** N = 3 : jour en alerte si niveau orange ou rouge.
+- **Statut :** à vérifier (seuil réellement utilisé par le SDIS)
+- **Origine de la définition :** décision du groupe
+- **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Surface boisée 2025
+
+- **Définition :** surface couverte par des bois ou forêts dans une commune en 2025.
+- **Sources et colonnes :** MOS (`st_area_sh`, `insee`) → `dim_commune.surface_foret_2025_ha`, `part_foret_2025_pct`.
+- **Divergences :** la surface communale vient d'une autre source (`commune_surface`, artificialisation).
+- **Règle retenue :** somme des polygones par commune, en ha (D-009).
+- **Unité ou granularité :** ha ; commune.
+- **Exemple :** Fontainebleau : 14 369 ha, soit 83,4 % de la commune.
+- **Statut :** validé
+- **Origine de la définition :** décision du groupe
+- **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Surface parcourue
+
+- **Définition :** surface totale touchée par un feu, détaillée par type de surface (forêt, agricole…).
+- **Sources et colonnes :** `Incendies.csv` (`Surface parcourue (m2)`, `Surface forêt (m2)`, …, `Précision des surfaces`).
+- **Divergences :** m² dans la source, ha en gestion forestière ; surfaces « Estimées » (276) ou « Mesurées » (61).
+- **Règle retenue :** calculs en m², synthèses en ha ; pas d'imputation des vides (D-010).
+- **Unité ou granularité :** m² / ha ; un incendie.
+- **Exemple :** `2012-592`, Noisiel : 10 000 m² = 1 ha, estimés.
+- **Statut :** validé
+- **Origine de la définition :** BDIFF, décision du groupe
+- **Ajouté par :** Groupe (auteur à préciser), 2026-11-19
+
+## Taux de feux sur jours sous le seuil
+
+- **Définition :** part des feux recensés pendant la saison MDF qui sont survenus un jour où le niveau prévu était inférieur au seuil N. Indicateur principal de Q3.
+- **Sources et colonnes :** `kpi/resultats/q3_confusion_77.csv` (`taux_feux_jour_sous_seuil_pct`).
+- **Divergences :** compte des feux (pas des jours) ; un feu est rattaché à son jour de première alerte.
+- **Règle retenue :** fiche d'indicateur I-Q3a (`kpi/02_fiches_indicateurs.md`).
+- **Unité ou granularité :** % ; département × saison.
+- **Exemple :** 77, 2024–2025, J+1, N = 3 : 100 % (36 feux sur 36).
+- **Statut :** validé
+- **Origine de la définition :** cours KPI (exemple travaillé)
+- **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Tranche horaire
+
+- **Définition :** regroupement des heures d'alerte en 4 moments de la journée.
+- **Sources et colonnes :** `fait_incendies.tranche_horaire`.
+- **Divergences :** —
+- **Règle retenue :** nuit 0h–6h, matin 6h–12h, après-midi 12h–18h, soirée 18h–24h (D-012).
+- **Unité ou granularité :** un incendie.
+- **Exemple :** alerte à 14h11 → après-midi.
+- **Statut :** validé
+- **Origine de la définition :** décision du groupe
+- **Ajouté par :** Sarra Slama, 2026-12-07
