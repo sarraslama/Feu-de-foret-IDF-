@@ -19,10 +19,10 @@ Ce fichier est la référence des questions pour tout le dépôt : les autres do
 
 | N° | Question | Décision qu'elle éclaire | Proposée par |
 |---|---|---|---|
-| **Q1** | Quelles sont les communes les plus touchées par les incendies en Seine-et-Marne, et qu'est-ce qui les caractérise (surface boisée, artificialisation) par rapport au reste de l'IDF ? | Liste des zones prioritaires pour la prévention et la surveillance. | Groupe (analyse de la commande collective, rédigée surtout par Fatiha Bouhadad) |
-| **Q2** | À quelles périodes de l'année et à quels moments de la journée les feux sont-ils le plus souvent signalés en Seine-et-Marne ? | Calendrier et créneaux des patrouilles et guets. | Groupe (à compléter) |
+| **Q1** | Quelles sont les communes les plus touchées par les incendies en Seine-et-Marne, et qu'est-ce qui les caractérise (surface boisée, artificialisation) par rapport au reste de l'IDF ? | Liste des zones prioritaires pour la prévention et la surveillance. | Groupe (analyse de la commande collective, rédigée par Fatiha Bouhadad) |
+| **Q2** | À quelles périodes de l'année et à quels moments de la journée les feux sont-ils le plus souvent signalés en Seine-et-Marne ? | Calendrier et créneaux des patrouilles et guets. | Groupe (rédigée par yasmine hassina |
 | **Q3** | Quelle est l'ampleur des faux positifs et des faux négatifs de la Météo des forêts en Seine-et-Marne, selon le seuil retenu (niveau 2, 3 ou 4) ? | Choix du niveau qui déclenche les renforts ; sans décider seul d'un seuil opérationnel. | Sarra Slama |
-| **Q4** | Quel ciblage (communes × mois × créneau horaire) couvre la plus grande part des feux pour le plus petit effort de surveillance ? | Scénarios d'organisation des moyens, à chiffrer avec le SDIS. | Groupe (à compléter) |
+| **Q4** | Quel ciblage (communes × mois × créneau horaire) couvre la plus grande part des feux pour le plus petit effort de surveillance ? | Scénarios d'organisation des moyens, à chiffrer avec le SDIS. | Groupe (rédiée par takwa) |
 
 Questions écartées ou reformulées :
 
