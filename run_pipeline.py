@@ -1,26 +1,20 @@
-"""Point d'entrée unique : `python run_pipeline.py`
-
-Étapes : manifeste des bruts -> nettoyage -> contrôles qualité -> mart -> indicateurs.
-Aucun appel réseau : tout est recalculé depuis data/raw/ (contrainte « retraiter sans
-rappeler les API »).
+"""ce qu'on a fait: manifeste des bruts -> nettoyage -> contrôles qualité -> mart -> indicateurs.
+tout est recalculé depuis data/raw/ 
 """
 from __future__ import annotations
-
 import sys
 import pandas as pd
-
 from pipeline import clean, config as C, extract, kpi, mart, quality
-
 
 def _ecrire(df: pd.DataFrame, dossier, nom: str) -> None:
     dossier.mkdir(parents=True, exist_ok=True)
-    # Arrondi à 6 décimales : sorties identiques quel que soit l'ordinateur / la version de pandas
+    
+    #on a arrondi à 6 décimales
     df = df.copy()
     flottants = df.select_dtypes("float").columns
     df[flottants] = df[flottants].round(6)
     df.to_csv(dossier / f"{nom}.csv", index=False, encoding="utf-8")
     print(f"  - {dossier.relative_to(C.ROOT)}/{nom}.csv ({len(df)} lignes)")
-
 
 def _md_table(df: pd.DataFrame) -> str:
     cols = list(df.columns)
