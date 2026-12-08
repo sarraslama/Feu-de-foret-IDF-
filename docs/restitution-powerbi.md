@@ -1,8 +1,6 @@
 # Restitution Power BI — pas à pas
 
-Tables à charger : les 6 CSV de `data/mart/` (séparateur `,`, encodage UTF-8, point décimal).
-Si Power BI lit les décimales comme du texte (paramètres régionaux français) : *Transformer les données* → colonne → *Modifier le type* → *Utilisation des paramètres régionaux…* → « Anglais (États-Unis) ».
-
+Tables à charger : les 6 CSV de `data/mart/` 
 ## 1. Types à vérifier dans Power Query
 
 | Table | Colonne | Type |
