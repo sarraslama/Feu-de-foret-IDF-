@@ -36,7 +36,7 @@ flowchart LR
 
     subgraph K["Restitution"]
         K1["kpi/resultats/*.csv"]
-        K2["Power BI<br/>tableau de bord SDIS 77"]
+        K2["Streamlit<br/>tableau de bord SDIS 77"]
     end
 
     B & M & O & A --> R1
@@ -55,9 +55,9 @@ flowchart LR
 | Données nettoyées | Types, formats, clés, valeurs manquantes | Codes INSEE / département en texte, dates en heure de Paris, MDF harmonisée, dates de validité J+1/J+2, surfaces en ha, MOS agrégé par commune | `pipeline/clean.py` | Q1–Q4 | À chaque exécution |
 | Contrôles | Fiabilité avant chargement | RQ1–RQ10 → `docs/qualite/rapport-qualite.md` ; arrêt si règle bloquante | `pipeline/quality.py` | Q1–Q4 | À chaque exécution |
 | Données consolidées / prêtes pour l'analyse | Sources croisées au même grain, modèle en étoile | Faits : `fait_incendies`, `fait_jour_departement` ; dimensions : `dim_commune`, `dim_departement`, `dim_temps`, `dim_niveau_mdf` | `pipeline/mart.py` | Q1 (communes), Q2 (temps), Q3 (jour × département), Q4 (les trois) | À chaque exécution |
-| Restitution | Ce que lit le SDIS 77 | Indicateurs `kpi/resultats/`, tableau de bord Power BI | `pipeline/kpi.py`, Power BI Desktop | Q1–Q4 | Synchronisée avec `data/mart/` |
+| Restitution | Ce que lit le SDIS 77 | Indicateurs `kpi/resultats/`, tableau de bord Streamlit (5 pages) | `pipeline/kpi.py`, `restitution/app.py` (Streamlit, D-018) | Q1–Q4 | Synchronisée avec `data/mart/` |
 
-## 3. Modèle en étoile (Power BI)
+## 3. Modèle en étoile
 
 | Table | Grain | Clé | Relations (1 → *) |
 |---|---|---|---|
@@ -68,14 +68,14 @@ flowchart LR
 | `dim_temps` | 1 jour, 2006–2026 | `date` | — |
 | `dim_niveau_mdf` | 1 niveau (1–4) | `niveau` | — |
 
-Mesures DAX et pas à pas : `docs/restitution-powerbi.md`.
+Le tableau de bord (`restitution/app.py`) lit ces tables et recalcule les indicateurs (I1, G1, G2…) ; mode d'emploi : `restitution/README.md`.
 
 ## 4. Stack
 
 - **Pipeline** : Python 3.10+, pandas (D-014) — `python run_pipeline.py` reconstruit tout depuis `data/raw/`, sans appel réseau.
 - **Tests** : pytest — `python -m pytest -q`.
 - **Stockage** : CSV en arborescence `raw / clean / mart`.
-- **Restitution** : Power BI Desktop (gratuit).
+- **Restitution** : Streamlit + Plotly (gratuits), `python -m streamlit run restitution/app.py` (D-018, remplace Power BI prévu en D-014).
 - **Versionnement** : GitHub, une branche par ticket, pull requests relues selon les rôles.
 
 ## 5. Arborescence
@@ -87,7 +87,8 @@ scripts/           profil des sources
 tests/             tests pytest
 data/raw/          bruts (MOS hors Git)
 data/clean/        nettoyées (régénérées, non versionnées)
-data/mart/         tables du modèle (versionnées, lues par Power BI)
+data/mart/         tables du modèle (versionnées, lues par le tableau de bord)
+restitution/       tableau de bord Streamlit (app.py)
 kpi/               objectifs, fiches d'indicateurs, résultats
 docs/              spécification, sources, journal, glossaire, qualité
 ```
