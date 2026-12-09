@@ -24,10 +24,10 @@ Ce fichier est la référence des questions pour tout le dépôt : les autres do
 
 | N° | Question | Décision qu'elle éclaire | Proposée par |
 |---|---|---|---|
-| **Q1** | Quelles sont les communes les plus touchées par les incendies en Seine-et-Marne, et qu'est-ce qui les caractérise (surface boisée, artificialisation) par rapport au reste de l'IDF ? | Liste des zones prioritaires pour la prévention et la surveillance. | Groupe (analyse de la commande collective, rédigée surtout par Fatiha Bouhadad) |
-| **Q2** | À quelles périodes de l'année et à quels moments de la journée les feux sont-ils le plus souvent signalés en Seine-et-Marne ? | Calendrier et créneaux des patrouilles et guets. | Groupe (à compléter) |
+| **Q1** | Quelles sont les communes les plus touchées par les incendies en Seine-et-Marne, et qu'est-ce qui les caractérise (surface boisée, artificialisation) par rapport au reste de l'IDF ? | Liste des zones prioritaires pour la prévention et la surveillance. | Groupe (analyse de la commande collective, rédigée par Fatiha Bouhadad) |
+| **Q2** | À quelles périodes de l'année et à quels moments de la journée les feux sont-ils le plus souvent signalés en Seine-et-Marne ? | Calendrier et créneaux des patrouilles et guets. | Yassmine Kenane |
 | **Q3** | Quelle est l'ampleur des faux positifs et des faux négatifs de la Météo des forêts en Seine-et-Marne, selon le seuil retenu (niveau 2, 3 ou 4) ? | Choix du niveau qui déclenche les renforts ; sans décider seul d'un seuil opérationnel. | Sarra Slama |
-| **Q4** | Quel ciblage (communes × mois × créneau horaire) couvre la plus grande part des feux pour le plus petit effort de surveillance ? | Scénarios d'organisation des moyens, à chiffrer avec le SDIS. | Groupe (à compléter) |
+| **Q4** | Quel ciblage (communes × mois × créneau horaire) couvre la plus grande part des feux pour le plus petit effort de surveillance ? | Scénarios d'organisation des moyens, à chiffrer avec le SDIS. | Takwa Maraghni |
 
 Questions écartées ou reformulées :
 
@@ -36,51 +36,57 @@ Questions écartées ou reformulées :
 
 ## 3. Les sources retenues
 
-| Source | Fiche | Localisation (URL, API, fichier) | Mode de récupération | Champs utiles | Questions servies |
+| Source | Fiche | Localisation | Mode de récupération | Champs utiles | Questions |
 |---|---|---|---|---|---|
-| BDIFF — incendies recensés | `docs/sources/fiche-bdiff.md` | Extraction groupe `Incendies.csv`; source officielle BDIFF à référencer dans la fiche | Export CSV manuel, conserver l'export et ses critères | Année, Numéro, Département, Code INSEE, commune, Date de première alerte, surfaces, nature, impacts et précision | Q1, Q2, Q3, Q4 (base événementielle) |
-| Météo des forêts | Fiche source à référencer dans `docs/sources/` | `BD/mdf_2024.csv` dans l'archive reçue; archive Météo-France à documenter | CSV d'archive fourni par le groupe; télécharger les millésimes suivants si disponibles | Date de publication, num_dep, nom_dep, niveau_j1, niveau_j2 | Q3; contexte Q2/Q4 si pertinent |
-| MOS Île-de-France | Fiche source à référencer dans `docs/sources/` | `BD/mos-occupation-du-sol-2025-and-2021-en-79-postes-de-la-region-ile-de-france.csv` | CSV fourni dans le ZIP | INSEE, mos2021, Poste 2021, mos2025, Poste 2025, Geo Shape, surfaces/longueurs géométriques | Q1; contexte territorial Q4 |
-| Artificialisation — département | Fiche source à référencer dans `docs/sources/` | `BD/artif-departement.csv` | CSV fourni dans le ZIP | code département, nom, région, millésimes, pourcentage et surfaces artificialisées, flux | Q1, contexte Q4 |
-| Artificialisation — commune | Fiche source à référencer dans `docs/sources/` | `BD/artif-commune.csv` | CSV fourni dans le ZIP | code commune, nom, département, région, millésimes, pourcentage/surfaces, flux, EPCI, SCOT | Q1, contexte Q4 |
+| BDIFF — incendies recensés | `docs/sources/fiche-bdiff.md` | `data/raw/Incendies.csv` | Export manuel BDIFF (IDF, type F, jusqu'au 31/12/2025) | `Année`, `Numéro`, `Département`, `Code INSEE`, `Date de première alerte`, surfaces, `Nature`, `Précision des surfaces` | Q1, Q2, Q3, Q4 |
+| Météo des forêts | `docs/sources/fiche-meteo-des-forets.md` | `data/raw/mdf_2024.csv`, `mdf_2025.csv`, `mdf_2026.csv` | Archives CSV Météo-France (data.gouv.fr) | `date`, `num_dep`, `nom_dep`/`dep_nom`, `niveau_j1`, `niveau_j2` | Q3 (contexte Q2, Q4) |
+| MOS IDF 2021/2025 (extrait forêts 2025) | `docs/sources/fiche-mos.md` | `data/raw/mos-…-ile-de-france.csv` (hors Git, D-013) | CSV fourni | `insee`, `mos2021`, `mos2025`, `st_area_sh`, `Geo Point`, `Geo Shape` | Q1, Q4 |
+| Artificialisation — commune | `docs/sources/fiche-artificialisation.md` | `data/raw/artif-commune.csv` | CSV fourni | `commune_code`, `nom`, `departement_code`, `pourcent_artif_1/2`, `flux_surface_1_2`, `commune_surface` | Q1, Q4 ; référentiel communal (RQ7) |
+| Artificialisation — département | `docs/sources/fiche-artificialisation.md` | `data/raw/artif-departement.csv` | CSV fourni | `departement_code`, `nom`, `pourcent_artif_1/2`, flux | Q1 (comparaison 77 / IDF) |
 
-Sources nécessaires mais non reçues / à rechercher : historique de température, humidité et autres variables météo à la granularité utile; document décrivant les codes et le seuil officiel Météo des forêts; archives météo 2025 et 2026 pour l'évaluation multiannuelle; données de budgets, effectifs, moyens engagés, plannings et missions réellement assurées pour Q4. Ces manques sont détaillés en section 5.
-
-Sources écartées à ce stade : aucune source n'est écartée définitivement. Les données météo horaires, les budgets et les plannings ne sont pas intégrés faute de fichiers et d'accès confirmés; ils ne doivent pas être simulés.
+Inventaire : `docs/sources/inventaire.md`. Sources nécessaires mais non reçues : BDIFF 2026 ; météo observée (température, vent, humidité, pluie) ; seuil de renfort réellement utilisé par le SDIS ; budgets, effectifs, plannings, interventions (section 5). Elles ne sont pas simulées.
 
 ## 4. Les sources de référence
 
 | Donnée | Sources concernées | Source de référence | Pourquoi |
 |---|---|---|---|
-| Incendie recensé, date de première alerte, commune, département, surfaces et impacts | BDIFF; éventuellement autres comptes rendus futurs | BDIFF pour le référentiel historique du projet | Base événementielle retenue et export avec critères documentés. Les autres sources pourront enrichir sans remplacer les événements BDIFF. |
-| Niveau de danger Météo des forêts et horizons J+1/J+2 | Archives Météo des forêts | Météo des forêts | Source dédiée à l'indice/niveau de danger. Ne pas la traiter comme un relevé météo horaire ni comme une certitude de départ de feu. |
-| Code commune et rattachement départemental | BDIFF, MOS, artificialisation; référentiel INSEE à ajouter si besoin | Code INSEE; référentiel officiel INSEE à documenter | Clé de rapprochement territoriale; conserver les codes comme chaînes pour préserver les zéros initiaux. |
-| Occupation du sol et classe MOS | MOS | MOS pour les classes d'occupation du sol, après contrôle de l'anomalie 2025 | Source territoriale détaillée. Les champs 2025 de l'extraction reçue doivent être vérifiés avant comparaison. |
-| Artificialisation, millésimes et flux | Artificialisation commune/département | Dataset artificialisation correspondant | Mesure dédiée de l'artificialisation; ne pas confondre avec occupation du sol ou danger incendie. |
+| Incendie, date d'alerte, commune, surfaces | BDIFF | BDIFF | Seule base événementielle ; critères d'export documentés. |
+| Niveau de danger J+1 / J+2 | MDF | Météo des forêts | Source dédiée ; ce n'est ni une météo observée ni une certitude de feu. |
+| Code et nom de commune | BDIFF, MOS, artificialisation | Code INSEE ; référentiel = `artif-commune.csv` (1 267 communes IDF, millésime 2021) | Tous les codes des feux IDF y sont présents (RQ7). |
+| Rattachement commune → département | BDIFF, artificialisation | `artif-commune.csv` (`departement_code`) ; contrôle : 2 premiers caractères du code INSEE (RQ1) | Cohérence vérifiée à 100 %. |
+| Surface boisée | MOS, BDIFF (`Surface forêt`) | MOS pour la commune ; BDIFF pour la surface brûlée | Le MOS décrit le territoire, la BDIFF le feu. |
+| Surface de la commune | artificialisation | `commune_surface` | Le MOS reçu ne couvre que les forêts. |
+| Artificialisation | artificialisation | `artif-commune.csv` / `artif-departement.csv` | Mesure dédiée. |
 
 ## 5. Les manques
 
-Matrice complète : `docs/sources/matrice.md` .
+Matrice complète : `docs/sources/matrice.md`.
 
 | Question | Ce qui manque | Décision | Ce que la décision coûte | Journal |
 |---|---|---|---|---|
-| Q1 | Caractéristiques végétation/occupation, autres variables locales et vérification de l'anomalie MOS 2025 | Utiliser MOS et artificialisation comme contexte, pas comme preuve directe de causalité; contrôler MOS 2025 avant d'exploiter les changements | Analyse moins complète; risque de ne pas décrire correctement les évolutions 2021–2025 | À inscrire : décision sur MOS 2025 |
-| Q2 | Température/humidité horaires; couverture et convention de l'heure de première alerte; dénominateurs et exhaustivité des déclarations | Analyse descriptive avec date de première alerte comme proxy; limiter les conclusions; obtenir documentation horaire | Ne mesure pas exactement l'heure du départ, ni l'effet météorologique; biais de déclaration possible | À inscrire : proxy horaire |
-| Q3 | Archives Météo 2025/2026; définition des niveaux numériques; seuil officiel; convention de validité J+1/J+2; vérification de complétude BDIFF | Premier test sur la période commune 2024; séparer J+1 et J+2; marquer le seuil numérique comme exploratoire tant que la documentation manque | Une année et un seuil exploratoire ne permettent pas d'estimer la performance générale ni de recommander un seuil officiel | À inscrire : périmètre provisoire de Q3 |
-| Q4 | Budgets, coûts, effectifs, plannings, secteurs, missions planifiées/réalisées et moyens mobilisés | Construire des scénarios descriptifs à partir des résultats territoriaux et temporels; ne pas calculer une optimisation financière sans données | Impossible de quantifier coût, efficacité ou capacité opérationnelle réelle | À inscrire : absence de données opérationnelles |
+| Q1 | Type de végétation (`Type de peuplement` vide à 100 %), relief | Approximer par la part boisée MOS 2025 et l'artificialisation | On décrit l'exposition boisée, pas l'inflammabilité | D-009, D-010 |
+| Q2 | Heure réelle de départ | Approximer par l'heure de première alerte | Décalage départ → alerte ; nuits sous-estimées | D-011, D-012 |
+| Q3 | Feux 2026 ; seuil réellement utilisé par le SDIS ; météo observée | Évaluer sur 2024–2025, N = 2, 3, 4 fixés d'avance ; collecter BDIFF 2026 et le seuil auprès du SDIS | 2 saisons, 36 feux en 77 : résultats fragiles ; feux hors saison non couverts | D-006, D-007, D-017 |
+| Q4 | Budgets, coûts, effectifs, plannings, interventions | Renoncer à l'optimisation budgétaire ; reformuler en scénarios de ciblage ; collecter des données agrégées auprès du SDIS | Réponse en part de feux couverts et en effort en temps, pas en euros ni en agents | D-015 |
 
 ## 6. Les incohérences repérées et les transformations nécessaires
 
-| Sources | Nature (format de date, unité, recouvrement, clé) | Exemple tiré du fichier | Transformation nécessaire |
+| Sources | Nature | Exemple tiré du fichier | Transformation (code) |
 |---|---|---|---|
-| BDIFF | Métadonnées avant l'en-tête; CSV séparé par `;`; unités de surface en m² | Les 3 premières lignes sont des informations de sélection; l'en-tête commence ensuite. Les critères indiquent région Île-de-France et type F. | Importer en sautant les 3 lignes de métadonnées; garder ces métadonnées à côté de l'extraction; convertir les dates; conserver surfaces en m² et documenter toute conversion. |
-| BDIFF | Identifiant `Numéro` non unique dans l'extraction | Les numéros 1422 et 4399 apparaissent chacun deux fois; 347 lignes et 345 numéros distincts | Ne pas utiliser Numéro seul comme clé. Tester la clé composite (Année, Numéro), vérifier les doublons de lignes et documenter la clé validée. |
-| BDIFF | Champs très incomplets | `Type de peuplement` est vide sur 347/347 lignes; `Précision de la donnée` est vide sur 336/347; les champs décès et bâtiments touchés sont vides sur 299/347 | Conserver les champs avec indicateur de complétude; ne pas remplacer les vides par zéro; ne pas exploiter `Type de peuplement` dans cette extraction. |
-| Météo des forêts | Timestamp UTC, horizon de prévision; codes de niveaux à documenter | La date commence par `2024-06-04T16:00:00Z` au niveau national; l'extrait Île-de-France couvre 120 dates de publication et 8 départements | Convertir et documenter le fuseau; distinguer date de publication et date de validité; calculer les dates cibles J+1 et J+2 séparément; valider les libellés des codes. |
-| Météo des forêts | Recouvrement temporel | Le fichier fourni ne contient que 2024; la période Île-de-France va du 3 juin au 30 septembre 2024 (date de publication UTC) | Limiter le premier croisement à la période commune et demander les archives supplémentaires. |
-| MOS | Grain polygonal; géométrie manquante; anomalie potentielle dans le champ 2025 | 42 115 lignes; 1 204 codes INSEE distincts; 305 `Geo Shape` vides (0,72 %). `mos2025` vaut 1 sur les 42 115 lignes, alors que `mos2021` comporte 16 codes | Conserver les polygones; traiter les géométries manquantes comme une limite pour les cartes; vérifier auprès du producteur l'uniformité de `mos2025` avant analyse d'évolution. |
-| Artificialisation commune | Champs facultatifs / valeurs manquantes et flux négatifs | Sur le fichier IDF filtré, 1 267 communes; `scot_code` vide sur 613 lignes; 2 valeurs manquantes dans les variables 2021/flux; des flux négatifs existent | Conserver les flux négatifs (ils peuvent représenter une évolution calculée); ne pas imputer; documenter SCOT comme facultatif; vérifier la cause des 2 lignes manquantes. |
-| Sources territoriales | Formats et référentiels de codes | BDIFF code INSEE commune et département; MOS a `insee`; artificialisation a `commune_code` et `departement_code` | Uniformiser les codes en chaînes à 5/2 caractères; contrôler la cohérence commune-département; garder le référentiel et le millésime. |
+| BDIFF | Métadonnées avant l'en-tête ; `;` | 3 lignes « Critères de sélection… » avant `Année;Numéro;…` | Lecture `skiprows=3`, métadonnées conservées dans le profil (`extract.lire_incendies`) |
+| BDIFF | Clé non unique | `Numéro` 1422 en 2015 (Recloses) et en 2020 (Buthiers) | Clé `id_incendie = Année-Numéro` (D-008, RQ3) |
+| BDIFF × MDF | Fuseau horaire | Alerte `2025-05-16 14:11:00` (heure locale) ; MDF `2025-06-03T14:50:06Z` (UTC) | Conversion en `Europe/Paris` (D-004) |
+| MDF | Date de publication ≠ date de validité | Bulletin du 03/06/2025 → `niveau_j1` vaut pour le 04/06 | `date_validite_j1 = jour_publication + 1`, `j2 = + 2` |
+| MDF | Nom de colonne | `nom_dep` (2024, 2026) / `dep_nom` (2025) | Renommage en `nom_dep` (D-005) |
+| MDF | Code département | `1` (2024–2025) / `01` (2026) | Texte sur 2 caractères (D-005) |
+| MDF | Séparateur | `,` (2024–2025) / `;` (2026) | Détection automatique |
+| MDF × BDIFF | Recouvrement temporel | MDF 2026 jusqu'au 05/10/2026, BDIFF jusqu'au 05/11/2025 | 2026 marquée non évaluable (D-006) |
+| MOS | Extrait filtré | `mos2025 = 1` (« Bois ou forêts ») sur 42 115 / 42 115 lignes | Interprété comme filtre, pas comme anomalie (D-009) ; agrégation par commune |
+| MOS | Géométries vides | 305 `Geo Shape` vides (0,72 %) | Conservées pour les calculs non spatiaux (RQ5) |
+| MOS | Unité | `st_area_sh = 1840.85757454` (m²) | Conversion en ha |
+| Artificialisation | Millésimes différents | 77 : 2017 → 2021 ; autres : 2018 → 2021 | Comparaisons sur le millésime 2021 ; flux non comparés tels quels entre départements |
+| Toutes | Codes géographiques | `Code INSEE`, `insee`, `commune_code` | Texte sur 5 caractères (D-002) |
+| BDIFF | Surfaces en m² | `Surface parcourue (m2) = 650000` | Conservées en m², synthèses en ha (D-010) |
 
 ## 7. Conformité
 
@@ -163,7 +169,7 @@ Schéma Mermaid et modèle en étoile : `docs/architecture.md`.
 | Données nettoyées | Types, formats, doublons, manquants | `data/clean/` : incendies, MDF harmonisée avec dates de validité, artificialisation IDF, MOS agrégé par commune ; contrôles RQ1–RQ10 | Python / pandas (`pipeline/clean.py`, `quality.py`) | Q1–Q4 |
 | Données consolidées | Sources croisées au même grain | `fait_incendies` (feu + niveau MDF prévu du jour) ; `fait_jour_departement` (département × jour : niveaux J+1/J+2 + feux) ; `dim_commune` (artificialisation + forêt + feux) | `pipeline/mart.py` | Q1 (commune), Q2 (feu daté), Q3 (jour × département) |
 | Données prêtes pour l'analyse | Ce que lisent les indicateurs | `data/mart/` (étoile : 2 faits, 4 dimensions) ; `kpi/resultats/` | `pipeline/kpi.py` | Q1–Q4 |
-| Restitution | Ce que lit le commanditaire | Tableau de bord Power BI (5 pages), fiches d'indicateurs | Power BI Desktop (`docs/restitution-powerbi.md`) | Q1–Q4 |
+| Restitution | Ce que lit le commanditaire | Tableau de bord Streamlit (5 pages), fiches d'indicateurs | Streamlit (`restitution/app.py`, D-018) | Q1–Q4 |
 
 Hypothèses : une chaîne locale de fichiers CSV et de scripts Python suffit au volume (moins de 50 000 lignes hors MOS). Pas de base de données ni d'outil d'orchestration : un seul point d'entrée (`run_pipeline.py`) et des tests (`tests/`). Les jointures respectent le grain (feu, commune, département × jour) et ne se font jamais sur un nom.
 
@@ -171,7 +177,7 @@ Hypothèses : une chaîne locale de fichiers CSV et de scripts Python suffit au 
 
 | Contrainte | Comment l'architecture la respecte |
 |---|---|
-| Outils gratuits uniquement | Python, pandas, pytest, Git/GitHub, Power BI Desktop (gratuit) (D-014). |
+| Outils gratuits uniquement | Python, pandas, pytest, Git/GitHub, Streamlit et Plotly (D-014, D-018). |
 | Conserver les données brutes | `data/raw/` jamais modifié ; empreintes SHA-256 contrôlées à chaque exécution (`manifeste_raw.csv`). |
 | Pouvoir retraiter sans rappeler les API | `run_pipeline.py` ne fait aucun appel réseau ; tout se recalcule depuis `data/raw/`. |
 | Données incomplètes | Vides conservés (pas d'imputation), taux de remplissage publiés (RQ4), champs inutilisables écartés (`Type de peuplement`). |
@@ -188,7 +194,7 @@ Hypothèses : une chaîne locale de fichiers CSV et de scripts Python suffit au 
 | Données brutes archivées et profilées | Brutes / qualité | Responsable qualité | 01/12/2026 | `docs/qualite/profil-sources.md` généré par `scripts/profil_sources.py` |
 | Nettoyage et clés | Nettoyées | Responsable pipeline | 04/12/2026 | `pytest` : `test_cle_incendie_unique`, `test_codes_geographiques_formates`, `test_mdf_harmonise` passent |
 | Consolidation au grain | Consolidées | Responsable pipeline | 07/12/2026 | `test_grain_fait_jour_departement` passe (0 doublon, 39 feux IDF comptés) ; `data/mart/` chargé |
-| Indicateurs et restitution v0 | Analyse / restitution | Chaque membre sur sa question ; cheffe de projet coordonne | 09/12/2026 | `kpi/resultats/` à jour ; `.pbix` avec les 5 pages |
+| Indicateurs et restitution v0 | Analyse / restitution | Chaque membre sur sa question ; cheffe de projet coordonne | 09/12/2026 | `kpi/resultats/` à jour ; tableau de bord Streamlit `restitution/app.py` (5 pages) |
 | Relecture, fusion, répétition | Livraison | Tous | 10–11/12/2026 | PR fusionnées ; tag `v1.0` ; démo `python run_pipeline.py` en direct |
 
 ## 13. Glossaire

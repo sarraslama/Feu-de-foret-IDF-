@@ -1,5 +1,8 @@
-"""ce qu'on a fait: manifeste des bruts -> nettoyage -> contrôles qualité -> mart -> indicateurs.
-tout est recalculé depuis data/raw/ 
+"""Point d'entrée unique : `python run_pipeline.py`
+
+Étapes : manifeste des bruts -> nettoyage -> contrôles qualité -> mart -> indicateurs.
+Aucun appel réseau : tout est recalculé depuis data/raw/ (contrainte « retraiter sans
+rappeler les API »).
 """
 from __future__ import annotations
 import sys
@@ -8,8 +11,7 @@ from pipeline import clean, config as C, extract, kpi, mart, quality
 
 def _ecrire(df: pd.DataFrame, dossier, nom: str) -> None:
     dossier.mkdir(parents=True, exist_ok=True)
-    
-    #on a arrondi à 6 décimales
+    # Arrondi à 6 décimales : sorties identiques quel que soit l'ordinateur / la version de pandas
     df = df.copy()
     flottants = df.select_dtypes("float").columns
     df[flottants] = df[flottants].round(6)

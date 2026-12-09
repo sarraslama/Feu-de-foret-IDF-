@@ -43,6 +43,8 @@ pip install -r requirements.txt
 python scripts/profil_sources.py     # -> docs/qualite/profil-sources.md
 python run_pipeline.py               # -> data/clean, data/mart, kpi/resultats, docs/qualite/rapport-qualite.md
 python -m pytest -q                  # 7 tests
+pip install -r restitution/requirements.txt
+python -m streamlit run restitution/app.py   # tableau de bord sur http://localhost:8501
 ```
 
 Le pipeline s'arrête si une règle de qualité **bloquante** échoue (RQ1, RQ2, RQ3, RQ8).
@@ -54,10 +56,11 @@ Le pipeline s'arrête si une règle de qualité **bloquante** échoue (RQ1, RQ2,
 ├── pipeline/                    config, extract, clean, quality, mart, kpi
 ├── scripts/profil_sources.py    profil des sources
 ├── tests/                       tests pytest
+├── restitution/                 tableau de bord Streamlit (app.py)
 ├── data/
 │   ├── raw/                     fichiers reçus, jamais modifiés (+ README, empreintes)
 │   ├── clean/                   données nettoyées (régénérées, non versionnées)
-│   └── mart/                    modèle en étoile lu par Power BI
+│   └── mart/                    modèle en étoile lu par le tableau de bord
 ├── kpi/
 │   ├── 01_diagnostic_objectifs.md
 │   ├── 02_fiches_indicateurs.md
@@ -65,9 +68,8 @@ Le pipeline s'arrête si une règle de qualité **bloquante** échoue (RQ1, RQ2,
 └── docs/
     ├── specification.md         plan du projet (questions Q1–Q4 = référence)
     ├── architecture.md          schéma Mermaid, modèle en étoile, stack
-    ├── journal-des-decisions.md décisions D-001 à D-017
+    ├── journal-des-decisions.md décisions D-001 à D-018
     ├── glossaire.md
-    ├── restitution-powerbi.md   relations et mesures DAX
     ├── analyse/                 analyses individuelles de la commande
     ├── sources/                 fiches, inventaire, matrice
     ├── qualite/                 profil des sources, rapport qualité
