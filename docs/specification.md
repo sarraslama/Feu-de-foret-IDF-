@@ -78,16 +78,18 @@ Matrice complète : `docs/sources/matrice.md` .
 
 ## 7. Conformité
 
-| Champ | Source | Question qui le justifie | Décision (garder, pseudonymiser, écarter) | Technique |
+| Champ | Source | Question | Décision | Technique |
 |---|---|---|---|---|
-| Numéro de l'événement, année, date | BDIFF | Q1, Q2, Q3, Q4 | Garder | Données d'événements; nécessaires à l'historique, aux agrégations et au rapprochement temporel. |
-| Département, code INSEE, commune | BDIFF, MOS, artificialisation | Q1–Q4 selon analyses | Garder | Codes géographiques; utiliser les agrégations départementales/communales pour les restitutions. |
-| Surfaces, nature, impacts et précision | BDIFF | Q1, Q4 | Garder si utile; écarter du modèle les champs non pertinents | Minimisation par question; ne pas remplacer les valeurs manquantes par zéro. |
-| Niveaux Météo des forêts | Météo des forêts | Q3, éventuellement Q2/Q4 | Garder | Indice public et nécessaire au croisement; documenter l'horizon. |
-| Classes MOS, géométrie et artificialisation | MOS, artificialisation | Q1, contexte Q4 | Garder les champs justifiés; limiter la géométrie à l'analyse spatiale | Géométries volumineuses; privilégier agrégats territoriaux pour la restitution. |
-| Données nominatives d'agents, plannings individuels ou dossiers personnels | Non reçus; potentiels futurs pour Q4 | Q4 | Écarter les données nominatives; demander des données agrégées par équipe/misson si possible | Minimisation; agrégation et accès restreint si une source opérationnelle devait être obtenue. |
+| `Année`, `Numéro`, `Date de première alerte` | BDIFF | Q1–Q4 | Garder | Données d'événement, aucune personne nommée |
+| `Département`, `Code INSEE`, `Nom de la commune` | BDIFF, MOS, artificialisation | Q1–Q4 | Garder | Restitution agrégée à la commune |
+| Surfaces, `Précision des surfaces`, `Nature` | BDIFF | Q1, Q4 | Garder | Vides conservés |
+| `Nombre de décès`, bâtiments détruits | BDIFF | aucune | **Écarter de la restitution** (conservés dans `data/clean/` seulement) | Minimisation : aucune question ne les justifie |
+| `Type de peuplement` | BDIFF | aucune | Écarter | Vide à 100 % |
+| `niveau_j1`, `niveau_j2` | MDF | Q3 | Garder | Donnée publique |
+| Classes MOS, `Geo Point` | MOS | Q1, Q4 | Garder (centre pondéré des forêts par commune) | `Geo Shape` non chargé dans le modèle (volume) |
+| Données nominatives d'agents, plannings individuels | non reçues | Q4 | Écarter si reçues ; demander des agrégats par centre ou par mois | Minimisation, accès restreint |
 
-Risque de ré-identification par croisement : les données reçues sont des données publiques territoriales et d'événements, sans nom de personne. Le croisement commune-date et les géométries détaillées peuvent rendre un événement localisable; la restitution doit privilégier les agrégats nécessaires à la décision et ne pas ajouter d'informations personnelles. Aucun fichier individuel d'agent n'est demandé pour le périmètre actuel.
+Risque de ré-identification par croisement : aucune donnée personnelle n'est reçue. Commune + date + heure + surface rendent un feu localisable, et parfois l'auteur identifiable localement (petites communes, feu « involontaire (particulier) »). La restitution publique se fait donc à la commune et au mois, sans liste détaillée des feux de moins de 3 par commune.
 
 ## 8. Historisation
 
@@ -103,42 +105,46 @@ Principe : on ajoute une version, on n'écrase jamais. `python run_pipeline.py` 
 
 ## 9. Entrées attendues et qualité
 
-Pour chaque source retenue, ce que l'on exige :
-
 | Source | Champs requis | Champs pouvant être vides (raison) | Clé et grain | Référentiel attendu | Période attendue |
 |---|---|---|---|---|---|
-| BDIFF | Année, Numéro, département, code INSEE, date première alerte; surfaces si analyse de surface | Précision, type de peuplement, nature, impacts et certaines surfaces selon les formulaires/événements; vides à distinguer de zéro | Événement; clé composite à valider, candidat `Année + Numéro` | Codes départements et communes INSEE; type de feu du filtre d'export à documenter | Extraction 2006–2025; fenêtre commune à préciser selon chaque source |
-| Météo des forêts | Timestamp/date, num_dep, niveaux J+1 et J+2, nom département si contrôle | Aucun champ clé attendu vide | Département × date de publication; une ligne par couple | Codes département INSEE à 2 caractères; libellés des niveaux à documenter | Archive 2024 reçue; 2025/2026 à demander |
-| MOS | INSEE, classes 2021/2025, géométrie si spatial | Geo Shape peut être vide (305 observés); valeurs non spatiales restent exploitables selon besoin | Polygone d'occupation du sol; plusieurs lignes par commune possibles | Code INSEE commune; nomenclature MOS 79 postes annoncée dans le nom du fichier, à vérifier | Millésimes 2021 et 2025 |
-| Artificialisation département | Code département, millésimes, pourcentage et surface | Aucune valeur manquante observée dans le fichier départemental | Département × millésime / comparaison | Codes département; région | Millésimes 2018 et 2021 dans le fichier |
-| Artificialisation commune | Code commune, département, millésimes et mesures | SCOT facultatif (613 vides en IDF); 2 lignes ont des valeurs 2021/flux manquantes; autres champs facultatifs selon source | Commune × millésime / comparaison | Codes INSEE commune/département, EPCI/SCOT si disponibles | Millésimes 2018 et 2021 dans le fichier |
+| BDIFF | `Année`, `Numéro`, `Département`, `Code INSEE`, `Date de première alerte` | Surfaces de détail, `Nature`, précisions, impacts (formulaires inégalement remplis) ; vide ≠ 0 | (Année, Numéro) ; 1 incendie | Communes INSEE (artificialisation 2021) ; 8 départements IDF | 2006 → dernier export |
+| MDF | `date`, `num_dep`, `niveau_j1`, `niveau_j2` | aucun | (département, jour de publication) ; 1 bulletin | 8 départements IDF ; niveaux 1–4 | Saison juin–septembre de chaque année |
+| MOS | `insee`, `mos2025`, `st_area_sh` | `Geo Shape` (305 vides) | 1 polygone | Communes INSEE ; poste 1 « Bois ou forêts » | Millésimes 2021 et 2025 |
+| Artificialisation commune | `commune_code`, `departement_code`, `pourcent_artif_2`, `commune_surface` | `scot_code` (613 vides en IDF : commune hors SCoT) | 1 commune | 1 267 communes IDF | Millésime 2021 |
+| Artificialisation département | `departement_code`, `pourcent_artif_1/2` | aucun | 1 département | 8 départements IDF | 2017/2018 → 2021 |
 
-### Profil de chaque source (extraction régionale)
+### Profil de chaque source (fichiers IDF)
 
-| Source / filtre | Profil calculé | Fichier ou requête |
-|---|---|---|
-| BDIFF — extraction IDF type F, 2006–2025 | 347 lignes; 8 départements ciblés mais événements présents dans 5 départements (77: 293, 91: 39, 95: 9, 78: 5, 94: 1); 345 Numéro distincts; 0 doublon de ligne; 0 valeur manquante sur Année, Numéro, Département, Code INSEE et Date de première alerte; Type de peuplement vide 347/347; précision donnée vide 336/347; champs décès/bâtiments touchés vides 299/347 | `Incendies.csv`; import `read_csv(sep=";", skiprows=3)` |
-| Météo des forêts — départements IDF | 960 lignes = 8 départements × 120 dates; du 2024-06-03 16:00 UTC au 2024-09-30 16:00 UTC; 0 doublon; aucun champ vide; J+1 : code 1 sur 958 lignes, code 2 sur 2; J+2 : code 1 sur 959, code 2 sur 1 | `BD/mdf_2024.csv`; import CSV séparateur virgule, filtre num_dep sur 75/77/78/91/92/93/94/95 |
-| MOS — source régionale | 42 115 lignes; 1 204 codes INSEE distincts; `Geo Shape` vide 305/42 115 (0,72 %); `mos2021` 16 codes; `mos2025` code 1 sur 42 115 lignes | `BD/mos-occupation-du-sol-2025-and-2021-en-79-postes-de-la-region-ile-de-france.csv`; import `sep=";"` |
-| Artificialisation département — IDF | 8 lignes (8 départements); 0 champ vide | `BD/artif-departement.csv`; filtre département IDF |
-| Artificialisation commune — IDF | 1 267 communes; `scot_code` vide 613/1 267 (48,38 %); 2 lignes ont des valeurs 2021/flux manquantes; valeurs de flux négatives observées et à conserver/contrôler | `BD/artif-commune.csv`; filtre département IDF |
+Produit par `python scripts/profil_sources.py` → `docs/qualite/profil-sources.md`.
 
-Le profil a été produit à partir des fichiers joints à la conversation (BD.zip et Incendies.csv), en filtrant l'Île-de-France. Le script de profilage reproductible doit être ajouté au dépôt (chemin à décider, par exemple `scripts/profil_sources.py`) et exécuté sur les copies brutes archivées.
+| Source | Profil |
+|---|---|
+| BDIFF | 347 lignes ; 77 : 293, 91 : 39, 95 : 9, 78 : 5, 94 : 1 (75, 92, 93 absents) ; 117 communes ; 2006-07-26 → 2025-11-05 ; champs requis remplis à 100 % ; `Nature` 37,8 %, `Précision des surfaces` 97,1 %, `Décès ou bâtiments touchés` 30,5 %, nombres de décès/bâtiments 13,8 %, `Précision de la donnée` 3,2 %, `Type de peuplement` 0 % |
+| MDF | 2024 : 960 lignes (8 × 120), 03/06 → 30/09 ; 2025 : 960 (8 × 120), 03/06 → 30/09 ; 2026 : 1 048 (8 × 131), 28/05 → 05/10 ; 0 doublon, 0 vide. 77 en J+1 : 2024 = 120 jours niveau 1 ; 2025 = 98 / 21 / 1 (niveaux 1 / 2 / 3) ; 2026 = 42 / 62 / 27 |
+| MOS | 42 115 polygones, 1 204 communes ; `mos2025 = 1` à 100 % ; `Geo Shape` vide 305 (0,72 %) ; 77 : 20 237 polygones, 126 838 ha |
+| Artificialisation commune | 1 267 communes IDF (77 : 507) ; 0 vide sur les mesures ; `scot_code` vide 613 (48,4 %) ; 176 flux négatifs |
+| Artificialisation département | 8 lignes, 0 vide |
 
 ### Règles de qualité
 
-| N° | Source | Niveau ou dimension | Sélecteur | Prédicat | Seuil (et sa justification) | Décision (bloquer, alerter, tolérer) |
-|---|---|---|---|---|---|
-| RQ1 | BDIFF | Complétude clé et dates | Toutes les lignes de l'extraction | Année, Numéro, Département, Code INSEE et Date de première alerte non nuls; date parseable; code département cohérent avec les 2 premiers chiffres du code INSEE | 100 % attendu pour les champs de jointure; observé 100 % dans le profil reçu | Bloquer le chargement analytique si une clé/date invalide; sinon passer |
-| RQ2 | Météo des forêts | Complétude / couverture | Fichier filtré sur les 8 départements IDF | Tous les 8 départements × dates attendues présents; niveaux J+1/J+2 non nuls; pas de doublon département-date | 100 % attendu sur la grille couverte; observé 960/960, sans vide ni doublon | Bloquer une période incomplète ou un doublon non résolu; sinon passer |
-| RQ3 | BDIFF | Unicité | Toutes les lignes | La clé candidate `Année + Numéro` est unique; aucun doublon exact | 100 % d'unicité attendu; Numéro seul n'est pas unique (345 valeurs distinctes pour 347 lignes) | Alerter et bloquer la validation de clé jusqu'à test de la clé composite |
-| RQ4 | BDIFF | Complétude de champs descriptifs | Type de peuplement, précision, impacts | Mesurer le taux de vide; conserver un indicateur de complétude; ne pas imputer zéro | Seuil de référence tiré du profil : Type de peuplement 0 % rempli et précision 3,17 % remplie; champs impacts 13,83 % remplis. Ces champs ne peuvent pas être requis pour l'analyse générale | Tolérer comme champs facultatifs; écarter Type de peuplement de l'analyse tant que vide |
-| RQ5 | MOS | Complétude géométrie | `Geo Shape` sur toutes les lignes | Géométrie absente quantifiée et isolée; classes et INSEE disponibles | 305/42 115 = 0,72 % observé; seuil d'alerte proposé 1 % (arrondi au-dessus du profil de référence, à réviser si la source change) | Alerter si >1 %; tolérer les lignes sans géométrie pour les analyses non spatiales; exclure du calcul spatial |
-| RQ6 | MOS | Cohérence / variation de classe | `mos2025` et `Poste 2025` | Vérifier diversité des codes et correspondance code-libellé; investiguer si une classe unique est présente | Profil reçu : code 1 et libellé « Bois ou forêts » pour 100 % des 42 115 lignes alors que 2021 comporte 16 codes. Pas de seuil normal, anomalie bloquante pour toute analyse d'évolution avant validation du producteur | Bloquer l'analyse de changement 2021–2025; alerter et demander validation du fichier |
-| RQ7 | Artificialisation commune | Complétude facultative | `scot_code` et mesures 2021/flux | Vides de SCOT signalés; contrôler les deux lignes avec métriques 2021/flux manquantes | SCOT 48,38 % vide dans l'extrait IDF; champ facultatif selon la disponibilité. 2 valeurs manquantes sur mesures : à corriger ou documenter avant KPI de flux | Tolérer SCOT manquant; alerter sur les 2 valeurs manquantes; ne pas imputer automatiquement |
-| RQ8 | Sources territoriales | Validité des valeurs / unité | Surfaces, pourcentages et flux | Surfaces ≥0; pourcentages dans [0,100]; flux peuvent être négatifs et doivent être conservés | Bornes physiques; flux négatifs ne sont pas invalides en soi (variation entre millésimes) | Bloquer valeur hors borne; tolérer flux négatifs après validation de leur sens |
+Implémentées dans `pipeline/quality.py`, exécutées à chaque lancement ; rapport : `docs/qualite/rapport-qualite.md`.
 
-Ce que ces indicateurs de qualité ne permettent pas d'affirmer : une complétude élevée ne prouve ni l'exhaustivité des incendies déclarés, ni l'exactitude du danger météo, ni la précision des géométries ou classes. Les contrôles identifient des anomalies de structure et de cohérence, pas la vérité terrain.
+| N° | Source | Niveau ou dimension | Sélecteur | Prédicat | Seuil (justification) | Décision |
+|---|---|---|---|---|---|---|
+| RQ1 | BDIFF | Complétude des champs requis + cohérence | toutes les lignes | 5 champs requis non vides, date lisible, INSEE commence par le code département | 100 % (champs de jointure ; profil : 100 %) | **Bloquer** |
+| RQ2 | MDF | Complétude de la couverture + validité | 8 départements IDF × jours de publication | 1 ligne par département et par jour ; niveaux dans {1..4} | 100 % de la grille, 0 doublon (profil : 960/960, 960/960, 1 048/1 048) | **Bloquer** |
+| RQ3 | BDIFF | Unicité | toutes les lignes | (Année, Numéro) unique | 100 % (profil : 347 / 347) | **Bloquer** |
+| RQ4 | BDIFF | Complétude des champs facultatifs | `Nature`, précisions, impacts | taux mesuré ; aucun vide remplacé par 0 | pas de minimum (champs facultatifs) | **Tolérer** (taux publié) |
+| RQ5 | MOS | Complétude de la géométrie | `Geo Shape` | géométrie présente | ≤ 1 % de vides (profil 0,72 %, arrondi au-dessus) | **Alerter** |
+| RQ6 | MOS | Cohérence du périmètre de l'extrait | `mos2025` | 100 % au poste 1 « Bois ou forêts » | 100 % (D-009) | **Alerter** (le fichier aurait changé de nature) |
+| RQ7 | BDIFF × artificialisation | Intégrité référentielle | codes INSEE des feux IDF | présent dans le référentiel communal | 100 % (profil : 117 / 117) | **Alerter** |
+| RQ8 | BDIFF, artificialisation | Validité (bornes) | surfaces, pourcentages | surfaces ≥ 0 ; % dans [0 ; 100] ; flux négatifs autorisés | 0 hors borne (bornes physiques) | **Bloquer** |
+| RQ9 | BDIFF | Cohérence interne | lignes avec les deux surfaces | surface forêt ≤ surface parcourue | 0 incohérence | **Alerter** |
+| RQ10 | BDIFF × MDF | Recouvrement temporel | dates de validité J+1 / dates d'alerte | au moins une saison commune | ≥ 1 saison (profil : 2024, 2025) | **Alerter** |
+
+Dernière exécution : toutes les règles OK (RQ4 tolérée).
+
+Ce que ces indicateurs de qualité ne permettent pas d'affirmer : une complétude de 100 % ne prouve pas que tous les feux sont recensés, ni que les niveaux MDF sont justes, ni que les surfaces « estimées » sont exactes. Les règles détectent des problèmes de structure et de cohérence, pas la vérité terrain.
 
 ## 10. Architecture
 
@@ -159,13 +165,13 @@ Hypothèses : une chaîne locale de fichiers CSV et de scripts Python suffit au 
 
 | Contrainte | Comment l'architecture la respecte |
 |---|---|
-| Outils gratuits uniquement | Privilégier Python, pandas, Jupyter et un outil de visualisation gratuit; choix définitif à valider en groupe. |
-| Conserver les données brutes | Répertoire raw/ ou stockage versionné séparé; aucune modification des fichiers sources. |
-| Pouvoir retraiter sans rappeler les API | Scripts locaux alimentés par les archives; journaliser les paramètres et versions. |
-| Données incomplètes | Profil de qualité, champs facultatifs, indicateurs de complétude, exclusion justifiée des lignes/champs inutilisables. |
-| Accès à une source limité ou interrompu | Conserver l'export, la date de récupération, l'URL/fiche et les critères; signaler l'absence de nouveaux millésimes. |
-| Taille des fichiers / dépôt Git | Les gros fichiers (MOS ~66 Mo, données brutes) peuvent être conservés hors Git ou dans un stockage convenu; le dépôt doit contenir la documentation, scripts et échantillons/agrégats nécessaires. Décision à consigner. |
-| Données publiques et minimisation | Pas de données personnelles; pour des données opérationnelles futures, préférer les agrégats équipes/missions et restreindre l'accès si nécessaire. |
+| Outils gratuits uniquement | Python, pandas, pytest, Git/GitHub, Power BI Desktop (gratuit) (D-014). |
+| Conserver les données brutes | `data/raw/` jamais modifié ; empreintes SHA-256 contrôlées à chaque exécution (`manifeste_raw.csv`). |
+| Pouvoir retraiter sans rappeler les API | `run_pipeline.py` ne fait aucun appel réseau ; tout se recalcule depuis `data/raw/`. |
+| Données incomplètes | Vides conservés (pas d'imputation), taux de remplissage publiés (RQ4), champs inutilisables écartés (`Type de peuplement`). |
+| Accès à une source limité ou interrompu | Le pipeline tourne sans le MOS (dimensions forêt absentes, alerte RQ5-6) ; chaque export est daté. |
+| Taille des fichiers | MOS (66 Mo) hors Git, empreinte consignée (D-013). |
+| Données publiques et minimisation | Aucune donnée personnelle ; décès/bâtiments écartés de la restitution ; agrégation à la commune. |
 
 ## 12. Planning de réalisation
 
