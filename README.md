@@ -26,10 +26,10 @@ Projet HETIC MD5 — UE01 *Stratégie business data-driven* (Modélisation et pi
 
 - **Q1** — 293 feux (84 % de l'IDF). Fontainebleau : 51 % des feux et 59 % de la surface brûlée ; 10 communes = 73 % des feux. Les communes touchées sont deux fois plus boisées (médiane 24,9 % contre 13,2 %).
 - **Q2** — 59 % des alertes entre 12h et 18h ; 79 % des feux d'avril à août ; **36 % des feux hors de la saison Météo des forêts** (juin–septembre), surtout au printemps.
-- **Q3** — Saisons 2024–2025 : **aucun des 36 feux** n'est survenu un jour prévu « danger élevé » (niveau ≥ 3). Au seuil 2, 72 % des feux restent sous le seuil et 73 % des jours d'alerte sont sans feu (2025). Volume faible : à confirmer avec la saison 2026.
+- **Q3** — Saisons 2024–2025 : aucun des 30 jours avec feu recensé n'avait été annoncé en « danger élevé » (niveau ≥ 3) : **I1 = 100 %**. Au seuil 2, I1 = 80 % et 72,7 % des jours d'alerte sont sans feu (G1). Volume faible : à confirmer avec la saison 2026.
 - **Q4** — Surveiller toutes les communes de mars à septembre entre 10h et 20h couvre 76 % des feux passés pour 24 % du temps de l'année.
 
-Détail : `kpi/02_fiches_indicateurs.md` · limites : `docs/specification.md`, section 14.
+Indicateurs : `kpi/01_diagnostic_objectifs.md` (objectifs et KPI du groupe) et `kpi/02_valeurs_de_reference.md` (valeurs calculées) · limites : `docs/specification.md`, section 14.
 
 ## Lancer le pipeline
 
@@ -61,18 +61,20 @@ Le pipeline s'arrête si une règle de qualité **bloquante** échoue (RQ1, RQ2,
 │   ├── raw/                     fichiers reçus, jamais modifiés (+ README, empreintes)
 │   ├── clean/                   données nettoyées (régénérées, non versionnées)
 │   └── mart/                    modèle en étoile lu par le tableau de bord
+├── notebooks/                   explorations (qualité, visualisation)
 ├── kpi/
-│   ├── 01_diagnostic_objectifs.md
-│   ├── 02_fiches_indicateurs.md
-│   └── resultats/               indicateurs calculés (CSV)
+│   ├── 01_diagnostic_objectifs.md   diagnostic, objectifs O1-O3, KPI du groupe (I1 principal)
+│   ├── 02_valeurs_de_reference.md   valeurs mesurées de I1, G1, G2, I4, I5
+│   ├── individuels/                 contributions KPI1 à KPI4
+│   └── resultats/                   indicateurs calculés (CSV)
 └── docs/
     ├── specification.md         plan du projet (questions Q1–Q4 = référence)
     ├── architecture.md          schéma Mermaid, modèle en étoile, stack
-    ├── journal-des-decisions.md décisions D-001 à D-018
+    ├── journal-des-decisions.md décisions D-001 à D-019
     ├── glossaire.md
-    ├── analyse/                 analyses individuelles de la commande
-    ├── sources/                 fiches, inventaire, matrice
-    ├── qualite/                 profil des sources, rapport qualité
+    ├── analyse/                 analyse collective et analyses individuelles de la commande
+    ├── sources/                 fiches de référence, inventaire, matrice (+ individuelles/)
+    ├── qualite/                 profil des sources, rapports qualité
     └── livrables/               documents rendus
 ```
 

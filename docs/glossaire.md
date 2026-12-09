@@ -210,16 +210,16 @@ Une section par terme, dans l'ordre alphabétique. Un terme n'est jamais supprim
 - **Origine de la définition :** données MOS IDF, décision du groupe
 - **Ajouté par :** Groupe (auteur à préciser), 2026-11-19
 
-## Part des jours en alerte sans feu
+## G1 — Jours signalés sans feu recensé
 
-- **Définition :** parmi les jours où le niveau prévu atteint le seuil, part de ceux où aucun feu n'est recensé. Contrepoids du taux de feux sur jours sous le seuil.
-- **Sources et colonnes :** `kpi/resultats/q3_confusion_77.csv` (`part_jours_alerte_sans_feu_pct`).
+- **Définition :** parmi les jours-départements où le niveau prévu atteint le seuil N, part de ceux où aucun feu n'est recensé. Garde-fou de I1.
+- **Sources et colonnes :** `kpi/resultats/q3_confusion_77.csv` (`G1_jours_signales_sans_feu_pct`).
 - **Divergences :** voir « Faux positif ».
-- **Règle retenue :** FP / (VP + FP) ; non lu si aucun jour en alerte.
+- **Règle retenue :** FP / (VP + FP) ; non calculable si aucun jour n'est signalé.
 - **Unité ou granularité :** % ; département × saison.
 - **Exemple :** 77, 2025, J+1, N = 2 : 72,7 %.
 - **Statut :** validé
-- **Origine de la définition :** cours KPI (K4, garde-fou), fiche d'indicateur I-Q3b
+- **Origine de la définition :** jeu d'indicateurs collectif (`kpi/01_diagnostic_objectifs.md`)
 - **Ajouté par :** Sarra Slama, 2026-12-07
 
 ## Saison MDF
@@ -306,16 +306,16 @@ Une section par terme, dans l'ordre alphabétique. Un terme n'est jamais supprim
 - **Origine de la définition :** BDIFF, décision du groupe
 - **Ajouté par :** Groupe (auteur à préciser), 2026-11-19
 
-## Taux de feux sur jours sous le seuil
+## I1 — Jours avec feu recensé restant sous le seuil
 
-- **Définition :** part des feux recensés pendant la saison MDF qui sont survenus un jour où le niveau prévu était inférieur au seuil N. Indicateur principal de Q3.
-- **Sources et colonnes :** `kpi/resultats/q3_confusion_77.csv` (`taux_feux_jour_sous_seuil_pct`).
-- **Divergences :** compte des feux (pas des jours) ; un feu est rattaché à son jour de première alerte.
-- **Règle retenue :** fiche d'indicateur I-Q3a (`kpi/02_fiches_indicateurs.md`).
+- **Définition :** parmi les jours-départements où au moins un feu est recensé pendant la saison Météo des forêts, part de ceux où le niveau prévu était inférieur au seuil N. KPI principal du groupe (objectif O2, question Q3).
+- **Sources et colonnes :** `kpi/resultats/q3_confusion_77.csv` (`I1_jours_feu_sous_seuil_pct`).
+- **Divergences :** un jour compte une fois, même s'il y a plusieurs feux ; un feu est rattaché à son jour de première alerte.
+- **Règle retenue :** FN / (VP + FN), calculé séparément pour J+1 et J+2, toujours lu avec G1 et G2.
 - **Unité ou granularité :** % ; département × saison.
-- **Exemple :** 77, 2024–2025, J+1, N = 3 : 100 % (36 feux sur 36).
+- **Exemple :** 77, 2024–2025, J+1 : 100 % pour N = 3 ; 80 % pour N = 2.
 - **Statut :** validé
-- **Origine de la définition :** cours KPI (exemple travaillé)
+- **Origine de la définition :** jeu d'indicateurs collectif (`kpi/01_diagnostic_objectifs.md`)
 - **Ajouté par :** Sarra Slama, 2026-12-07
 
 ## Tranche horaire
