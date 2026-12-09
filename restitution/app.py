@@ -1,0 +1,305 @@
+"""Tableau de bord Feux de forêt Île-de-France — SDIS 77.
+
+Lancement (depuis la racine du dépôt) :
+    pip install -r restitution/requirements.txt
+    streamlit run restitution/app.py
+
+Lit uniquement les tables du modèle en étoile (data/mart/), produites par run_pipeline.py.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+MART = Path(__file__).resolve().parents[1] / "data" / "mart"
+MOIS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"]
+JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
+ROUGE, GRIS, ORANGE = "#B4442C", "#9A9A9A", "#E08A2C"
+VOLUME_MIN = 10  # garde-fou K4 : sous 10 feux, un taux n'est pas interprété
+
+st.set_page_config(page_title="Feux de forêt IDF — SDIS 77", page_icon="🔥", layout="wide")
+
+
+# --------------------------------------------------------------------------- données
+@st.cache_data
+def charger():
+    txt = {"code_insee": str, "code_dep": str, "numero": str, "id_incendie": str, "epci_code": str}
+    fi = pd.read_csv(MART / "fait_incendies.csv", dtype=txt, parse_dates=["date", "date_heure_alerte"])
+    fj = pd.read_csv(MART / "fait_jour_departement.csv", dtype=txt, parse_dates=["date"])
+    dc = pd.read_csv(MART / "dim_commune.csv", dtype=txt)
+    dd = pd.read_csv(MART / "dim_departement.csv", dtype=txt)
+    return fi, fj, dc, dd
+
+
+def pct(x: float | None) -> str:
+    return "—" if x is None or pd.isna(x) else f"{x:.1%}".replace(".", ",")
+
+
+def nb(x: float, dec: int = 0) -> str:
+    return f"{x:,.{dec}f}".replace(",", " ").replace(".", ",")
+
+
+fi_all, fj_all, dc_all, dd = charger()
+noms_dep = dict(zip(dd["code_dep"], dd["nom_dep"]))
+
+# --------------------------------------------------------------------------- barre latérale
+st.sidebar.title("🔥 Feux de forêt IDF")
+st.sidebar.caption("Commanditaire : SDIS 77 · Sources : BDIFF, Météo des forêts, MOS, artificialisation")
+page = st.sidebar.radio("Page", ["1. Où ?", "2. Quand ?", "3. L'indice Météo des forêts",
+                                 "4. Où et quand cibler ?", "5. Limites"])
+st.sidebar.divider()
+choix_dep = st.sidebar.selectbox(
+    "Département", ["77"] + [c for c in dd["code_dep"] if c != "77"] + ["Île-de-France (8 dép.)"],
+    format_func=lambda c: c if c.startswith("Île") else f"{c} — {noms_dep.get(c, '')}")
+deps = list(dd["code_dep"]) if choix_dep.startswith("Île") else [choix_dep]
+annees = st.sidebar.slider("Années (feux)", 2006, 2025, (2006, 2025))
+
+fi = fi_all[fi_all["code_dep"].isin(deps) & fi_all["annee"].between(*annees)]
+dc = dc_all[dc_all["code_dep"].isin(deps)]
+libelle_zone = "l'Île-de-France" if len(deps) > 1 else noms_dep.get(deps[0], deps[0])
+
+if fi.empty and page != "5. Limites":
+    st.warning(f"Aucun incendie recensé pour {libelle_zone} sur {annees[0]}-{annees[1]}.")
+
+
+# ================================================================ 1. OÙ ? (Q1)
+if page == "1. Où ?":
+    st.title(f"Q1 — Où les feux surviennent-ils ? ({libelle_zone})")
+    st.caption(f"Incendies recensés BDIFF {annees[0]}-{annees[1]} · surface boisée : MOS 2025")
+    if not fi.empty:
+        par_c = (fi.groupby(["code_insee", "nom_commune"])
+                 .agg(nb_incendies=("id_incendie", "size"), surface_ha=("surface_parcourue_ha", "sum"))
+                 .reset_index().sort_values(["nb_incendies", "surface_ha"], ascending=False))
+        par_c["part"] = par_c["nb_incendies"] / par_c["nb_incendies"].sum()
+        top = par_c.iloc[0]
+        k = st.columns(4)
+        k[0].metric("Incendies", nb(len(fi)))
+        k[1].metric("Surface brûlée", f"{nb(fi['surface_parcourue_ha'].sum(), 1)} ha")
+        k[2].metric("Communes touchées", nb(fi["code_insee"].nunique()))
+        k[3].metric(f"Part de {top['nom_commune']}", pct(top["part"]))
+
+        g, d = st.columns([1.1, 1])
+        with g:
+            n_top = st.slider("Nombre de communes affichées", 5, 20, 10)
+            t = par_c.head(n_top).iloc[::-1]
+            fig = px.bar(t, x="nb_incendies", y="nom_commune", orientation="h", text="nb_incendies",
+                         color_discrete_sequence=[ROUGE],
+                         labels={"nb_incendies": "Incendies", "nom_commune": ""},
+                         hover_data={"surface_ha": ":.1f"})
+            fig.update_layout(title=f"Les {n_top} communes les plus touchées "
+                                    f"({pct(par_c.head(n_top)['part'].sum())} des feux)", height=460)
+            st.plotly_chart(fig, width="stretch")
+        with d:
+            if "lat_centre_foret" in dc.columns:
+                carte = par_c.merge(dc[["code_insee", "lat_centre_foret", "lon_centre_foret",
+                                        "part_foret_2025_pct"]], on="code_insee").dropna(
+                    subset=["lat_centre_foret"])
+                fig = px.scatter_map(carte, lat="lat_centre_foret", lon="lon_centre_foret",
+                                     size="nb_incendies", color="nb_incendies", size_max=35,
+                                     color_continuous_scale="OrRd", hover_name="nom_commune",
+                                     hover_data={"nb_incendies": True, "surface_ha": ":.1f",
+                                                 "part_foret_2025_pct": ":.0f",
+                                                 "lat_centre_foret": False, "lon_centre_foret": False},
+                                     zoom=7.3 if len(deps) == 1 else 7, height=460,
+                                     labels={"nb_incendies": "Incendies", "surface_ha": "Surface (ha)",
+                                             "part_foret_2025_pct": "Part boisée (%)"})
+                fig.update_layout(title="Carte (point = centre des forêts de la commune)",
+                                  map_style="open-street-map", margin=dict(l=0, r=0, t=40, b=0))
+                st.plotly_chart(fig, width="stretch")
+
+        st.subheader("Qu'est-ce qui caractérise les communes touchées ?")
+        if "part_foret_2025_pct" in dc.columns:
+            touchees = set(fi["code_insee"])
+            p = dc.assign(statut=dc["code_insee"].isin(touchees).map(
+                {True: "Touchées", False: "Jamais touchées"}))
+            prof = p.groupby("statut").agg(
+                communes=("code_insee", "size"),
+                part_boisee_mediane=("part_foret_2025_pct", "median"),
+                artificialisation_mediane=("pourcent_artif_2021", "median"),
+                surface_mediane_ha=("surface_commune_ha", "median")).round(1)
+            c1, c2 = st.columns([1, 1.2])
+            c1.dataframe(prof, width="stretch")
+            fig = px.box(p, x="statut", y="part_foret_2025_pct", color="statut", points=False,
+                         color_discrete_map={"Touchées": ROUGE, "Jamais touchées": GRIS},
+                         labels={"part_foret_2025_pct": "Part boisée de la commune (%)", "statut": ""})
+            fig.update_layout(showlegend=False, height=320)
+            c2.plotly_chart(fig, width="stretch")
+            st.caption("Lecture : médianes par commune. Le MOS reçu ne contient que les forêts (D-009) ; "
+                       "corrélation ne veut pas dire cause.")
+
+
+# ================================================================ 2. QUAND ? (Q2)
+elif page == "2. Quand ?":
+    st.title(f"Q2 — Quand les feux sont-ils signalés ? ({libelle_zone})")
+    st.caption("Heure de première alerte (proxy de l'heure de départ, D-011)")
+    if not fi.empty:
+        n = len(fi)
+        k = st.columns(4)
+        k[0].metric("Incendies", nb(n))
+        k[1].metric("Entre 12 h et 18 h", pct(fi["heure"].between(12, 17).mean()))
+        k[2].metric("D'avril à août", pct(fi["mois"].between(4, 8).mean()))
+        k[3].metric("Hors saison Météo des forêts (oct.-mai)", pct((~fi["mois"].between(6, 9)).mean()))
+
+        g, d = st.columns(2)
+        m = fi.groupby("mois").size().reindex(range(1, 13), fill_value=0).reset_index(name="n")
+        m["Mois"] = [MOIS[i - 1] for i in m["mois"]]
+        m["Saison MDF"] = m["mois"].between(6, 9).map({True: "Couvert par la MDF", False: "Hors MDF"})
+        fig = px.bar(m, x="Mois", y="n", color="Saison MDF", text="n",
+                     color_discrete_map={"Couvert par la MDF": ROUGE, "Hors MDF": ORANGE},
+                     labels={"n": "Incendies"}, title="Par mois")
+        fig.update_layout(height=380, legend_title="")
+        g.plotly_chart(fig, width="stretch")
+
+        h = fi.groupby("heure").size().reindex(range(24), fill_value=0).reset_index(name="n")
+        fig = px.bar(h, x="heure", y="n", color_discrete_sequence=[ROUGE],
+                     labels={"heure": "Heure de première alerte", "n": "Incendies"}, title="Par heure")
+        fig.update_layout(height=380, xaxis=dict(dtick=2))
+        d.plotly_chart(fig, width="stretch")
+
+        g, d = st.columns(2)
+        j = fi.groupby("jour_semaine").size().reindex(range(7), fill_value=0).reset_index(name="n")
+        j["Jour"] = [JOURS[i] for i in j["jour_semaine"]]
+        fig = px.bar(j, x="Jour", y="n", color_discrete_sequence=[GRIS], labels={"n": "Incendies"},
+                     title="Par jour de la semaine")
+        fig.update_layout(height=340)
+        g.plotly_chart(fig, width="stretch")
+        a = fi.groupby("annee").size().reset_index(name="n")
+        fig = px.bar(a, x="annee", y="n", color_discrete_sequence=[GRIS],
+                     labels={"annee": "Année", "n": "Incendies"}, title="Par année")
+        fig.update_layout(height=340)
+        d.plotly_chart(fig, width="stretch")
+
+
+# ================================================================ 3. INDICE MDF (Q3)
+elif page == "3. L'indice Météo des forêts":
+    st.title(f"Q3 — Le niveau Météo des forêts annonce-t-il les jours à feux ? ({libelle_zone})")
+    c = st.columns(3)
+    seuil = c[0].select_slider("Seuil de déclenchement N (alerte si niveau ≥ N)", [2, 3, 4], value=3)
+    horizon = c[1].radio("Horizon de prévision", ["J+1", "J+2"], horizontal=True)
+    saisons = c[2].multiselect("Saisons évaluées", [2024, 2025], default=[2024, 2025])
+    col = "niveau_prevu_j1" if horizon == "J+1" else "niveau_prevu_j2"
+    fj = fj_all[fj_all["code_dep"].isin(deps) & fj_all["evaluable"] & fj_all["annee"].isin(saisons)].dropna(
+        subset=[col])
+    if fj.empty:
+        st.info("Choisissez au moins une saison.")
+    else:
+        alerte, feu = fj[col] >= seuil, fj["feu_recense"]
+        vp, fp = int((alerte & feu).sum()), int((alerte & ~feu).sum())
+        fn, vn = int((~alerte & feu).sum()), int((~alerte & ~feu).sum())
+        nb_feux = int(fj["nb_incendies"].sum())
+        i1 = fn / (vp + fn) if vp + fn else None
+        g1 = fp / (vp + fp) if vp + fp else None
+        g2 = (vp + fp) / len(fj)
+
+        k = st.columns(4)
+        k[0].metric("I1 · feu sous le seuil", pct(i1),
+                    help="Part des jours avec feu où le niveau prévu était sous le seuil : FN / (VP + FN). KPI principal.")
+        k[1].metric("G1 · alerte sans feu", pct(g1), help="Part des jours d'alerte sans feu recensé : FP / (VP + FP). Contrepoids de I1.")
+        k[2].metric("G2 · jours en alerte", pct(g2), help="Part des jours où le dispositif serait déclenché : (VP + FP) / jours évalués")
+        k[3].metric("Feux évalués", nb(nb_feux), help=f"{len(fj)} jours département × saison évalués")
+        if nb_feux < VOLUME_MIN:
+            st.warning(f"Moins de {VOLUME_MIN} feux : taux non interprétable (garde-fou K4).")
+
+        g, d = st.columns([1, 1.2])
+        mat = pd.DataFrame({"Feu recensé": [vp, fn], "Aucun feu": [fp, vn]},
+                           index=[f"Alerte (niveau ≥ {seuil})", f"Pas d'alerte (niveau < {seuil})"])
+        g.subheader("Matrice de confusion (jours)")
+        g.dataframe(mat, width="stretch")
+        g.caption(f"VP = {vp} · FP = {fp} · FN = {fn} · VN = {vn}. Grain : département × jour de validité.")
+
+        par_niv = (fj.groupby(col).agg(jours=("date", "size"), jours_feu=("feu_recense", "sum"),
+                                       feux=("nb_incendies", "sum")).reset_index())
+        par_niv["Part des jours avec feu"] = par_niv["jours_feu"] / par_niv["jours"]
+        fig = px.bar(par_niv, x=col, y="Part des jours avec feu", text="jours",
+                     color_discrete_sequence=[ROUGE],
+                     labels={col: f"Niveau prévu ({horizon})"},
+                     title="Part des jours avec feu selon le niveau prévu (étiquette = nb de jours)")
+        fig.update_layout(height=340, yaxis_tickformat=".0%", xaxis=dict(dtick=1))
+        d.plotly_chart(fig, width="stretch")
+
+        st.subheader("Chronologie : niveau prévu et jours avec feu")
+        dep_chrono = deps[0] if len(deps) == 1 else "77"
+        ch = fj_all[(fj_all["code_dep"] == dep_chrono) & fj_all["annee"].isin(saisons)].dropna(subset=[col])
+        fig = px.line(ch, x="date", y=col, labels={col: "Niveau prévu", "date": ""}, facet_col="annee",
+                      facet_col_spacing=0.04)
+        fig.update_xaxes(matches=None)
+        fig.for_each_annotation(lambda a: a.update(text=a.text.replace("annee=", "Saison ")))
+        feux = ch[ch["feu_recense"]]
+        for i, a in enumerate(sorted(ch["annee"].unique()), start=1):
+            f = feux[feux["annee"] == a]
+            fig.add_scatter(x=f["date"], y=f[col], mode="markers", marker=dict(color=ROUGE, size=9),
+                            name="Jour avec feu", showlegend=(i == 1), row=1, col=i)
+        fig.add_hline(y=seuil - 0.5, line_dash="dot", line_color=GRIS)
+        fig.update_layout(height=320, yaxis=dict(dtick=1, range=[0.5, 4.5]))
+        st.plotly_chart(fig, width="stretch")
+        st.caption(f"Département {dep_chrono} · ligne pointillée = seuil. Saison 2026 non évaluable "
+                   "(incendies 2026 non encore publiés, D-006).")
+
+
+# ================================================================ 4. CIBLER (Q4)
+elif page == "4. Où et quand cibler ?":
+    st.title(f"Q4 — Quel ciblage couvre le plus de feux pour le moins d'effort ? ({libelle_zone})")
+    st.caption("Simulation rétrospective sur les feux recensés. L'effort est une part du temps, pas un coût (D-015).")
+    if not fi.empty:
+        c = st.columns(3)
+        mois = c[0].select_slider("Mois surveillés", options=list(range(1, 13)), value=(3, 9),
+                                  format_func=lambda m: MOIS[m - 1])
+        heures = c[1].slider("Créneau horaire", 0, 24, (10, 20))
+        rang = fi.groupby("code_insee").size().sort_values(ascending=False)
+        k_max = len(rang)
+        k_com = c[2].slider("Communes prioritaires (les plus touchées)", 1, k_max, k_max)
+
+        communes = set(rang.head(k_com).index)
+        sel = (fi["code_insee"].isin(communes) & fi["mois"].between(*mois)
+               & (fi["heure"] >= heures[0]) & (fi["heure"] < heures[1]))
+        effort = ((mois[1] - mois[0] + 1) / 12) * ((heures[1] - heures[0]) / 24)
+        couv = sel.mean()
+        k = st.columns(4)
+        k[0].metric("Feux couverts", pct(couv), help=f"{int(sel.sum())} feux sur {len(fi)}")
+        k[1].metric("Surface brûlée couverte", pct(fi.loc[sel, "surface_parcourue_ha"].sum()
+                                                    / fi["surface_parcourue_ha"].sum()))
+        k[2].metric("Effort en temps", pct(effort))
+        k[3].metric("Rendement (couverture ÷ effort)", nb(couv / effort, 1) if effort else "—")
+
+        scen = []
+        for nom_m, (m0, m1) in {"Toute l'année": (1, 12), "Mars-sept.": (3, 9), "Avril-août": (4, 8),
+                                "Juin-sept. (MDF)": (6, 9)}.items():
+            for nom_h, (h0, h1) in {"24 h/24": (0, 24), "10h-20h": (10, 20), "12h-19h": (12, 19)}.items():
+                for kk in [5, 10, k_max]:
+                    s = (fi["code_insee"].isin(set(rang.head(kk).index)) & fi["mois"].between(m0, m1)
+                         & (fi["heure"] >= h0) & (fi["heure"] < h1))
+                    scen.append({"Scénario": f"{'Toutes' if kk == k_max else f'Top {kk}'} · {nom_m} · {nom_h}",
+                                 "Communes": "Toutes" if kk == k_max else f"Top {kk}",
+                                 "Effort en temps": ((m1 - m0 + 1) / 12) * ((h1 - h0) / 24),
+                                 "Feux couverts": s.mean()})
+        sc = pd.DataFrame(scen)
+        fig = px.scatter(sc, x="Effort en temps", y="Feux couverts", color="Communes", hover_name="Scénario",
+                         color_discrete_sequence=[ROUGE, ORANGE, GRIS],
+                         title="36 scénarios : plus un point est en haut à gauche, plus il est efficace")
+        fig.add_scatter(x=[effort], y=[couv], mode="markers", name="Votre réglage",
+                        marker=dict(symbol="star", size=18, color="black"))
+        fig.update_layout(height=430, xaxis_tickformat=".0%", yaxis_tickformat=".0%")
+        st.plotly_chart(fig, width="stretch")
+
+
+# ================================================================ 5. LIMITES
+else:
+    st.title("Limites — ce que ces chiffres ne disent pas")
+    st.markdown("""
+- **Feux recensés** : la BDIFF (export IDF, type F) ne garantit pas l'exhaustivité des départs de feu ni des interventions du SDIS.
+- **Q3 repose sur deux saisons (2024-2025)** et 36 feux en Seine-et-Marne ; en 2024 le 77 est resté au niveau 1 tous les jours.
+- **36 % des feux du 77 ont lieu hors saison Météo des forêts** (printemps) : l'indice ne peut rien en dire.
+- L'indice est **départemental** ; les feux du 77 sont concentrés sur la forêt de Fontainebleau.
+- **L'heure de première alerte n'est pas l'heure de départ** du feu.
+- Le **MOS** reçu ne contient que les forêts 2025 : pas de mesure de la déforestation.
+- Sans **budget, coûts ni effectifs**, Q4 donne des scénarios de couverture, pas une allocation optimale.
+- **Corrélation ≠ causalité** ; les recommandations sont à valider par le SDIS 77.
+
+Détails : `docs/specification.md` (section 14) et `docs/journal-des-decisions.md`.
+""")
+
+st.sidebar.divider()
+st.sidebar.caption("Données : data/mart/ (modèle en étoile) · `python run_pipeline.py` pour les recalculer")
