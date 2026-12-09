@@ -1,7 +1,7 @@
 # Fiches individuelles
 
-Premières fiches rédigées par chaque membre pendant l'exercice 2, conservées telles quelles.
-Les fiches de référence du groupe, mises à jour avec les chiffres vérifiés dans les fichiers, sont dans `docs/sources/` :
+Fiches rédigées par chaque membre pendant l'exercice 2.
+Les fiches de référence du groupe, avec les chiffres mesurés dans les fichiers, sont dans `docs/sources/` :
 
 | Source | Fiche de référence | Fiches individuelles |
 |---|---|---|

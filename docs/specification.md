@@ -203,26 +203,30 @@ Lien : `docs/glossaire.md` · Nombre de termes : 27 · Termes encore « à véri
 
 ## Indicateurs
 
-Fiches complètes : `kpi/02_fiches_indicateurs.md` ; objectifs : `kpi/01_diagnostic_objectifs.md`.
+Jeu d'indicateurs du groupe : `kpi/01_diagnostic_objectifs.md` (objectifs O1 à O3, fiches) ; valeurs mesurées : `kpi/02_valeurs_de_reference.md`.
 
-| Question | Indicateur | Formule | Grain | Période | Sources | Seuil qui déclenche une décision |
+| Objectif | Indicateur | Formule | Grain | Période | Sources | Seuil qui déclenche une décision |
 |---|---|---|---|---|---|---|
-| Q3 | **I-Q3a** Taux de feux un jour sous le seuil (principal) | feux un jour de niveau J+1 < N / feux de la saison MDF | département × jour | saisons 2024–2025 | BDIFF × MDF | > 50 % : le niveau MDF ne suffit pas à décider des renforts |
-| Q3 | I-Q3b Part des jours en alerte sans feu (contrepoids) | jours ≥ N sans feu / jours ≥ N | département × jour | 2024–2025 | BDIFF × MDF | > 80 % : ne pas abaisser N |
-| Q1 | I-Q1 Part des feux dans les K communes prioritaires | feux dans le top K / feux du 77 | commune | 2006–2025 | BDIFF, MOS, artificialisation | ≥ 70 % avec K ≤ 10 : cibler ces communes |
-| Q2 | I-Q2 Part des feux dans la fenêtre mois × créneau | feux dans la fenêtre / feux du 77 | feu | 2006–2025 | BDIFF | ≥ 75 % : fenêtre de surveillance renforcée |
-| Q4 | I-Q4 Couverture d'un scénario / effort en temps | feux couverts / feux ; (mois/12) × (heures/24) | feu | 2006–2025 | BDIFF | scénario retenu si couverture ≥ 3 × effort |
+| O2 (Q3) | **I1** Jours avec feu recensé restant sous le seuil (KPI principal) | jours-départements avec feu et niveau < N / jours-départements avec feu | département × jour | saisons 2024–2025, J+1 et J+2 | BDIFF × MDF | > 50 % : le niveau MDF ne suffit pas à décider des renforts |
+| O2 (Q3) | G1 Jours signalés sans feu recensé (garde-fou) | jours ≥ N sans feu / jours ≥ N | département × jour | 2024–2025 | BDIFF × MDF | > 80 % : ne pas abaisser N |
+| O2 (Q3) | G2 Part des jours signalés (charge) | jours ≥ N / jours évalués | département × jour | 2024–2025 | MDF | à comparer entre seuils |
+| O1 (Q1) | I4 Part des feux dans les communes sélectionnées | feux dans la liste / feux du 77 | commune | 2006–2025 | BDIFF, MOS, artificialisation | ≥ 70 % avec 10 communes : cibler ces communes |
+| O1 (Q2) | I5 Part des feux estivaux dans une plage horaire | feux de juin-septembre dans la plage / feux de juin-septembre | feu | 2006–2025 | BDIFF | à fixer avec le SDIS |
+| O1 (Q4) | I2 Couverture spatio-temporelle par un dispositif | feux couverts / feux éligibles | feu | saison 2027 | SDIS (non reçu) | approchée par les scénarios de ciblage (page 4 du tableau de bord) |
+| O3 | I3 Feux majeurs dans les zones prioritaires | voir fiche I3 | commune × saison | 2027 | BDIFF + liste Z10 | à fixer avec le SDIS |
 
 Indicateur souhaité mais impossible : coût par feu évité (aucun budget ni coût, D-015) → on publie l'effort en temps et on demande les coûts au SDIS.
 
 ## Restitution
 
-| Indicateur | Lecteur | Décision qu'il éclaire | Forme | Ce qu'elle laisse invisible |
+Tableau de bord Streamlit (`restitution/app.py`, D-018), 5 pages.
+
+| Indicateurs | Lecteur | Décision qu'ils éclairent | Forme | Ce qu'elle laisse invisible |
 |---|---|---|---|---|
-| I-Q3a + I-Q3b | Direction SDIS 77 | Niveau MDF de déclenchement | Deux cartes KPI côte à côte + segment de seuil + volume de feux | Feux hors saison MDF, feux non recensés |
-| I-Q1 | Chefs de centre | Zones de prévention | Carte des communes + barres top 10 | Fréquentation, accès, type de végétation |
-| I-Q2 | Chefs de centre | Calendrier des patrouilles | Colonnes par mois et par heure | Heure réelle de départ |
-| I-Q4 | Direction | Scénario de moyens | Nuage effort / couverture | Coûts, effectifs |
+| I1 + G1 + G2 | Direction SDIS 77 | Niveau MDF de déclenchement | Page 3 : choix du seuil et de l'horizon, trois indicateurs côte à côte, matrice de confusion, volume de feux | Feux hors saison MDF, feux non recensés |
+| I4 | Chefs de centre | Zones de prévention | Page 1 : carte des communes et classement | Fréquentation, accès, type de végétation |
+| I5 | Chefs de centre | Calendrier des patrouilles | Page 2 : colonnes par mois et par heure | Heure réelle de départ |
+| Scénarios (approche de I2) | Direction | Organisation des moyens | Page 4 : nuage effort / couverture | Coûts, effectifs |
 
 ## 14. Limites connues
 

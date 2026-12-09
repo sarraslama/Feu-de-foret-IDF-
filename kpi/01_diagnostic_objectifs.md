@@ -192,9 +192,9 @@ La Météo des forêts est un outil de prévention indiquant des conditions favo
 
 ## 7. Traçabilité du livrable
 
-Documents consolidés : les diagnostics KPI1, KPI2, KPI3 et `02_diagnostic_objectif_kpi4.md`, ainsi que les quatre fichiers de fiches d’indicateurs transmis. Les chiffres descriptifs 347, 293 et les profils temporels ont été recalculés dans le CSV BDIFF fourni. Les classifications spatiales et les matrices météo ne sont pas présentées comme des résultats collectifs validés.
+Documents consolidés : les diagnostics et fiches KPI1 à KPI4, rangés dans `kpi/individuels/`. Les chiffres descriptifs 347, 293 et les profils temporels ont été recalculés dans le CSV BDIFF fourni. Les classifications spatiales et les matrices météo ne sont pas présentées comme des résultats collectifs validés.
 
-À déposer dans `kpi/01_diagnostic_objectifs_groupe.md`, avec un commit de groupe. Le jeu d’indicateurs associé figure dans [02_fiches_indicateurs.md](02_fiches_indicateurs.md). Cette v0 doit être relue par les quatre membres avant son adoption collective.
+Les fiches des indicateurs figurent plus bas dans ce document ; leurs valeurs mesurées sont dans [02_valeurs_de_reference.md](02_valeurs_de_reference.md). Le tableau de bord Streamlit (`restitution/app.py`) affiche I1, G1, G2, I4 et I5.
 
 ## Références officielles et règle de provenance
 
@@ -209,7 +209,7 @@ Sources consultées le **20 novembre 2026**. L’article tiers `info-meteo.fr` t
 **Date** — Actualisation du 20 novembre 2026.  
 **Périmètre d’étude** — Île-de-France, résultats par département et lecture opérationnelle du 77.  
 **Statut** — Proposition de mise en commun des quatre contributions, à valider par le groupe. Les calculs opérationnels restent conditionnés à la réception des données du SDIS.  
-**Diagnostic associé** — [01_diagnostic_objectifs_groupe.md](01_diagnostic_objectifs_groupe.md).
+**Diagnostic associé** — sections 1 à 7 ci-dessus.
 
 ## 1. Hiérarchisation du jeu
 
@@ -451,7 +451,7 @@ Le classement probabilité/gravité est une appréciation de travail du groupe, 
 
 Le KPI principal du livrable est I1. Les quatre membres relisent les trois objectifs, les responsabilités et le nombre d’indicateurs avant le commit collectif. Avant calcul certifié, le groupe valide les dates, niveaux, populations et exclusions. Le SDIS valide ensuite les cibles, les moyens et les règles opérationnelles. Les indicateurs conditionnels restent marqués **non calculables avec les données reçues** tant que leurs pièces manquent.
 
-Le fichier attendu par le cours est `kpi/02_fiches_indicateurs.md`. Cette version constitue le **jeu collectif v0**, à reprendre en FOAD pour produire la v1. La spécification technique garde seulement une ligne par indicateur et un lien vers ce fichier. Le diagnostic collectif et les objectifs sont déposés dans `kpi/01_diagnostic_objectifs_groupe.md` avec un commit de groupe distinct des contributions individuelles.
+Cette version constitue le **jeu collectif v0**, à reprendre en FOAD pour produire la v1. La spécification technique (`docs/specification.md`, section « Indicateurs ») garde une ligne par indicateur et renvoie à ce fichier ; les contributions individuelles restent dans `kpi/individuels/`.
 
 ## Références officielles et règle de provenance
 
