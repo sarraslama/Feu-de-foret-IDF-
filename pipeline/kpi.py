@@ -104,6 +104,10 @@ def q3_confusion(fj: pd.DataFrame, fi: pd.DataFrame, deps=(C.DEPARTEMENT_FOCUS,)
                     "sensibilite_jours_pct": 100 * vp / (vp + fn) if (vp + fn) else None,
                     "specificite_jours_pct": 100 * vn / (vn + fp) if (vn + fp) else None,
                     "lisible_volume_suffisant": feux_total >= C.VOLUME_MINIMAL_FEUX,
+                    # Jeu collectif v0 (kpi/01_diagnostic_objectifs_collectif_V0.md)
+                    "I1_jours_feu_sous_seuil_pct": 100 * fn / (vp + fn) if (vp + fn) else None,
+                    "G1_jours_signales_sans_feu_pct": 100 * fp / (vp + fp) if (vp + fp) else None,
+                    "G2_part_jours_signales_pct": 100 * (vp + fp) / len(bb) if len(bb) else None,
                 })
     return pd.DataFrame(lignes)
 

@@ -1,4 +1,4 @@
-"""Couches « consolidée » et « prête pour l'analyse » : modèle en étoile pour Power BI.
+"""Couches « consolidée » et « prête pour l'analyse » : modèle en étoile lu par le tableau de bord.
 
 Dimensions : dim_departement, dim_commune, dim_temps, dim_niveau_mdf
 Faits      : fait_incendies (grain : 1 incendie)
