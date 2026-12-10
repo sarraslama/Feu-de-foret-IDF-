@@ -18,6 +18,9 @@ MART = Path(__file__).resolve().parents[1] / "data" / "mart"
 MOIS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"]
 JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
 ROUGE, GRIS, ORANGE = "#B4442C", "#9A9A9A", "#E08A2C"
+# Échelle de la carte : commence par un orange soutenu (et non par un quasi-blanc)
+# pour que les communes avec un seul feu restent visibles sur le fond de carte.
+ECHELLE_CARTE = [[0, "#F5A623"], [0.35, "#E0582C"], [0.7, "#B4442C"], [1, "#5C1408"]]
 VOLUME_MIN = 10  # garde-fou K4 : sous 10 feux, un taux n'est pas interprété
 
 st.set_page_config(page_title="Feux de forêt IDF — SDIS 77", page_icon="🔥", layout="wide")
@@ -99,7 +102,8 @@ if page == "1. Où ?":
                     subset=["lat_centre_foret"])
                 fig = px.scatter_map(carte, lat="lat_centre_foret", lon="lon_centre_foret",
                                      size="nb_incendies", color="nb_incendies", size_max=35,
-                                     color_continuous_scale="OrRd", hover_name="nom_commune",
+                                     color_continuous_scale=ECHELLE_CARTE, opacity=0.85,
+                                     hover_name="nom_commune",
                                      hover_data={"nb_incendies": True, "surface_ha": ":.1f",
                                                  "part_foret_2025_pct": ":.0f",
                                                  "lat_centre_foret": False, "lon_centre_foret": False},
@@ -107,7 +111,7 @@ if page == "1. Où ?":
                                      labels={"nb_incendies": "Incendies", "surface_ha": "Surface (ha)",
                                              "part_foret_2025_pct": "Part boisée (%)"})
                 fig.update_layout(title="Carte (point = centre des forêts de la commune)",
-                                  map_style="open-street-map", margin=dict(l=0, r=0, t=40, b=0))
+                                  map_style="carto-positron", margin=dict(l=0, r=0, t=40, b=0))
                 st.plotly_chart(fig, width="stretch")
 
         st.subheader("Qu'est-ce qui caractérise les communes touchées ?")
