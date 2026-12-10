@@ -1,6 +1,6 @@
 # Feux de forêt — Île-de-France (focus Seine-et-Marne, SDIS 77)
 
-Projet HETIC MD5 — UE01 *Stratégie business data-driven* (Modélisation et pipeline de données, KPI). Soutenance : **11 décembre 2026**.
+Projet HETIC MD5 — UE01 *Stratégie business data-driven* (Modélisation et pipeline de données, KPI).
 
 **Commanditaire** : direction du SDIS 77. **Décision à éclairer** : où et quand concentrer prévention et surveillance des feux de forêt, et sur quel niveau de la Météo des forêts déclencher les renforts pour la saison 2027.
 
