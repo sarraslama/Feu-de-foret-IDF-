@@ -7,7 +7,7 @@ rappeler les API »).
 from __future__ import annotations
 import sys
 import pandas as pd
-from pipeline import clean, config as C, extract, kpi, mart, quality
+from pipeline import clean, config as C, extract, kpi, mart, quality, roi
 
 def _ecrire(df: pd.DataFrame, dossier, nom: str) -> None:
     dossier.mkdir(parents=True, exist_ok=True)
@@ -77,6 +77,12 @@ def main() -> int:
     _ecrire(kpi.q3_confusion(fj, fi, deps=tuple(C.DEPARTEMENTS_IDF)), C.KPI_RESULTATS, "q3_confusion_idf")
     _ecrire(kpi.q3_feux_par_niveau(fi), C.KPI_RESULTATS, "q3_feux_par_niveau_77")
     _ecrire(kpi.q4_scenarios(fi, q1), C.KPI_RESULTATS, "q4_scenarios_ciblage_77")
+    expo = roi.exposition(fi)
+    _ecrire(expo, C.KPI_RESULTATS, "roi_exposition_creneau_77")
+    _ecrire(roi.scenarios(expo), C.KPI_RESULTATS, "roi_scenarios")
+    _ecrire(roi.plafond(expo), C.KPI_RESULTATS, "roi_plafond")
+    _ecrire(roi.echeancier(roi.parametres("Central"), expo), C.KPI_RESULTATS, "roi_echeancier_central")
+    _ecrire(roi.sensibilite(expo), C.KPI_RESULTATS, "roi_sensibilite")
     print("Terminé.")
     return 0
 

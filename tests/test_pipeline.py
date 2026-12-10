@@ -6,7 +6,7 @@ cardinalités) — la « preuve » des jalons du planning (spécification, secti
 import pandas as pd
 import pytest
 
-from pipeline import clean, config as C, mart, quality
+from pipeline import clean, config as C, mart, quality, roi
 
 
 @pytest.fixture(scope="module")
@@ -64,3 +64,16 @@ def test_fait_incendies_conserve_les_lignes(donnees):
     inc, mdf, *_ = donnees
     fi = mart.fait_incendies(inc[inc["est_idf"]], mdf[mdf["est_idf"]])
     assert len(fi) == inc["est_idf"].sum()
+
+
+def test_roi_perimetre_et_plafond(donnees):
+    inc, mdf, artif_c, artif_d, mos = donnees
+    fi = mart.fait_incendies(inc[inc["est_idf"]], mdf[mdf["est_idf"]])
+    expo = roi.exposition(fi)
+    assert roi.jours_pilote(2027) == 43                      # mercredis et dimanches d'avril à août
+    assert expo["pilote_feux"].sum() == 150                  # Fontainebleau, 2012-2025
+    assert expo["pilote_feux_creneau"].sum() == 26
+    assert roi.COMMUNE_PILOTE not in roi.communes_temoins(fi)
+    # le bénéfice ne peut pas dépasser le plafond (effet = 100 %)
+    sc, pl = roi.scenarios(expo), roi.plafond(expo)
+    assert (sc["benefice_3_saisons"].values <= pl["benefice_max_3_saisons"].values + 1e-9).all()

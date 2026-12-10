@@ -1,4 +1,4 @@
-"""Calcul des indicateurs (kpi/02_fiches_indicateurs.md) à partir des tables du mart.
+"""Calcul des indicateurs (kpi/01_diagnostic_objectifs.md) à partir des tables du mart.
 
 Chaque fonction renvoie une table ; run_pipeline.py les écrit dans kpi/resultats/.
 """
