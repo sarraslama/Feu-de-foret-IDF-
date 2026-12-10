@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
+from plotly.subplots import make_subplots
 import streamlit as st
 
 MART = Path(__file__).resolve().parents[1] / "data" / "mart"
@@ -21,6 +22,9 @@ ROUGE, GRIS, ORANGE = "#B4442C", "#9A9A9A", "#E08A2C"
 # Échelle de la carte : commence par un orange soutenu (et non par un quasi-blanc)
 # pour que les communes avec un seul feu restent visibles sur le fond de carte.
 ECHELLE_CARTE = [[0, "#F5A623"], [0.35, "#E0582C"], [0.7, "#B4442C"], [1, "#5C1408"]]
+# Couleurs officielles des niveaux de la Météo des forêts
+NIVEAUX_MDF = {1: ("Faible", "#4CAF50"), 2: ("Modéré", "#F2C94C"), 3: ("Élevé", "#F2994A"),
+               4: ("Très élevé", "#D62828")}
 VOLUME_MIN = 10  # garde-fou K4 : sous 10 feux, un taux n'est pas interprété
 
 st.set_page_config(page_title="Feux de forêt IDF — SDIS 77", page_icon="🔥", layout="wide")
@@ -226,21 +230,52 @@ elif page == "3. L'indice Météo des forêts":
 
         st.subheader("Chronologie : niveau prévu et jours avec feu")
         dep_chrono = deps[0] if len(deps) == 1 else "77"
-        ch = fj_all[(fj_all["code_dep"] == dep_chrono) & fj_all["annee"].isin(saisons)].dropna(subset=[col])
-        fig = px.line(ch, x="date", y=col, labels={col: "Niveau prévu", "date": ""}, facet_col="annee",
-                      facet_col_spacing=0.04)
-        fig.update_xaxes(matches=None)
-        fig.for_each_annotation(lambda a: a.update(text=a.text.replace("annee=", "Saison ")))
-        feux = ch[ch["feu_recense"]]
-        for i, a in enumerate(sorted(ch["annee"].unique()), start=1):
-            f = feux[feux["annee"] == a]
-            fig.add_scatter(x=f["date"], y=f[col], mode="markers", marker=dict(color=ROUGE, size=9),
-                            name="Jour avec feu", showlegend=(i == 1), row=1, col=i)
-        fig.add_hline(y=seuil - 0.5, line_dash="dot", line_color=GRIS)
-        fig.update_layout(height=320, yaxis=dict(dtick=1, range=[0.5, 4.5]))
+        ch = fj_all[(fj_all["code_dep"] == dep_chrono) & fj_all["evaluable"]
+                    & fj_all["annee"].isin(saisons)].dropna(subset=[col])
+        annees = sorted(ch["annee"].unique())
+        titres = []
+        for a in annees:
+            f = ch[(ch["annee"] == a) & ch["feu_recense"]]
+            sous = int((f[col] < seuil).sum())
+            titres.append(f"Saison {a} : {len(f)} jour(s) avec feu, dont {sous} sous le seuil")
+        fig = make_subplots(rows=len(annees), cols=1, subplot_titles=titres, vertical_spacing=0.16)
+        for i, a in enumerate(annees, start=1):
+            ca = ch[ch["annee"] == a]
+            fig.add_hrect(y0=seuil - 0.5, y1=4.5, fillcolor=GRIS, opacity=0.15, line_width=0, row=i, col=1)
+            for niv, (lib, coul) in NIVEAUX_MDF.items():
+                jours = ca[ca[col] == niv]
+                fig.add_bar(x=jours["date"], y=jours[col], marker_color=coul, showlegend=False,
+                            width=86_400_000 * 0.9, hovertemplate="%{x|%d/%m/%Y} : niveau %{y}<extra></extra>",
+                            row=i, col=1)
+            f = ca[ca["feu_recense"]]
+            for masque, symbole, couleur in [(f[col] >= seuil, "circle", "black"), (f[col] < seuil, "x", ROUGE)]:
+                g_ = f[masque]
+                fig.add_scatter(x=g_["date"], y=g_[col] + 0.35, mode="markers", showlegend=False,
+                                marker=dict(symbol=symbole, size=11, color=couleur),
+                                customdata=g_[[col, "nb_incendies"]],
+                                hovertemplate="%{x|%d/%m/%Y} : %{customdata[1]} feu(x), "
+                                              "niveau prévu %{customdata[0]}<extra></extra>",
+                                row=i, col=1)
+            fig.add_hline(y=seuil - 0.5, line_dash="dash", line_color="black", line_width=1, row=i, col=1)
+            fig.update_yaxes(range=[0, 4.6], tickvals=[1, 2, 3, 4],
+                             ticktext=[f"{n} {lib}" for n, (lib, _) in NIVEAUX_MDF.items()], row=i, col=1)
+            fig.update_xaxes(tickformat="%d %b", dtick="M1", row=i, col=1)
+        # Légende complète, même si un niveau n'apparaît pas dans la saison affichée
+        for niv, (lib, coul) in NIVEAUX_MDF.items():
+            fig.add_scatter(x=[None], y=[None], mode="markers", name=f"Niveau {niv} · {lib}",
+                            marker=dict(symbol="square", size=12, color=coul))
+        fig.add_scatter(x=[None], y=[None], mode="markers", name=f"Zone d'alerte (niveau ≥ {seuil})",
+                        marker=dict(symbol="square", size=12, color=GRIS, opacity=0.4))
+        fig.add_scatter(x=[None], y=[None], mode="markers", name="Jour avec feu, alerte déclenchée",
+                        marker=dict(symbol="circle", size=11, color="black"))
+        fig.add_scatter(x=[None], y=[None], mode="markers", name="Jour avec feu, sans alerte",
+                        marker=dict(symbol="x", size=11, color=ROUGE))
+        fig.update_layout(height=260 * len(annees) + 60, barmode="overlay", bargap=0, plot_bgcolor="white",
+                          legend=dict(orientation="h", y=-0.12), margin=dict(t=40))
         st.plotly_chart(fig, width="stretch")
-        st.caption(f"Département {dep_chrono} · ligne pointillée = seuil. Saison 2026 non évaluable "
-                   "(incendies 2026 non encore publiés, D-006).")
+        st.caption(f"Département {dep_chrono} · chaque barre = un jour, colorée selon le niveau prévu ({horizon}) · "
+                   f"zone grisée = alerte (niveau ≥ {seuil}) · symbole au-dessus d'une barre = jour avec au moins un feu recensé. "
+                   "Saison 2026 non évaluable (incendies 2026 non encore publiés, D-006).")
 
 
 # ================================================================ 4. CIBLER (Q4)
