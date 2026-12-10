@@ -22,7 +22,8 @@ Le navigateur s'ouvre sur http://localhost:8501.
 | 2. Quand ? | Q2 | Répartition par mois (saison Météo des forêts en couleur), heure, jour, année |
 | 3. L'indice Météo des forêts | Q3 | Seuil 2/3/4, horizon J+1/J+2, I1, G1, G2, matrice de confusion, chronologie |
 | 4. Où et quand cibler ? | Q4 | Simulation mois × créneau × communes, 36 scénarios effort / couverture |
-| 5. Limites | toutes | Ce que les chiffres ne disent pas |
+| 5. Recommandation et ROI | Q4 / O1 | Recommandations 2027, hypothèses de coûts réglables, ROI sur 3 saisons, échéancier, sensibilité (`pipeline/roi.py`) |
+| 6. Limites | toutes | Ce que les chiffres ne disent pas |
 
 Filtres communs (barre latérale) : département (77 par défaut, ou toute l'Île-de-France) et années.
 

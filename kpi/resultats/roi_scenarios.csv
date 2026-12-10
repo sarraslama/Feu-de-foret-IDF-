@@ -1,0 +1,4 @@
+scenario,effet_pct,cout_initial,cout_recurrent_saison,cout_total_3_saisons,feux_evites_3_saisons,valeur_par_feu_evite,benefice_3_saisons,roi_pct,delai_de_retour,hectares_a_eviter_pour_rentabilite
+Prudent,0.0,2160.0,29421.75,90425.25,0.0,5321.151923,0.0,-100.0,,10.576053
+Central,10.0,1600.0,20570.0,63310.0,0.557143,5621.151923,3131.784643,-95.053254,,7.404678
+Optimiste,25.0,960.0,10447.98,32303.94,1.392857,6221.151923,8665.175893,-73.176102,,3.778239

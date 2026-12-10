@@ -55,7 +55,7 @@ flowchart LR
 | Données nettoyées | Types, formats, clés, valeurs manquantes | Codes INSEE / département en texte, dates en heure de Paris, MDF harmonisée, dates de validité J+1/J+2, surfaces en ha, MOS agrégé par commune | `pipeline/clean.py` | Q1–Q4 | À chaque exécution |
 | Contrôles | Fiabilité avant chargement | RQ1–RQ10 → `docs/qualite/rapport-qualite.md` ; arrêt si règle bloquante | `pipeline/quality.py` | Q1–Q4 | À chaque exécution |
 | Données consolidées / prêtes pour l'analyse | Sources croisées au même grain, modèle en étoile | Faits : `fait_incendies`, `fait_jour_departement` ; dimensions : `dim_commune`, `dim_departement`, `dim_temps`, `dim_niveau_mdf` | `pipeline/mart.py` | Q1 (communes), Q2 (temps), Q3 (jour × département), Q4 (les trois) | À chaque exécution |
-| Restitution | Ce que lit le SDIS 77 | Indicateurs `kpi/resultats/`, tableau de bord Streamlit (5 pages) | `pipeline/kpi.py`, `restitution/app.py` (Streamlit, D-018) | Q1–Q4 | Synchronisée avec `data/mart/` |
+| Restitution | Ce que lit le SDIS 77 | Indicateurs `kpi/resultats/`, tableau de bord Streamlit (6 pages) | `pipeline/kpi.py`, `restitution/app.py` (Streamlit, D-018) | Q1–Q4 | Synchronisée avec `data/mart/` |
 
 ## 3. Modèle en étoile
 

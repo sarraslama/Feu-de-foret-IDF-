@@ -11,11 +11,17 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
+import sys
+
 import plotly.express as px
+import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
-MART = Path(__file__).resolve().parents[1] / "data" / "mart"
+RACINE = Path(__file__).resolve().parents[1]
+MART = RACINE / "data" / "mart"
+sys.path.insert(0, str(RACINE))
+from pipeline import roi  # noqa: E402  (modèle de coûts partagé avec run_pipeline.py)
 MOIS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"]
 JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
 ROUGE, GRIS, ORANGE = "#B4442C", "#9A9A9A", "#E08A2C"
@@ -56,7 +62,7 @@ noms_dep = dict(zip(dd["code_dep"], dd["nom_dep"]))
 st.sidebar.title("🔥 Feux de forêt IDF")
 st.sidebar.caption("Commanditaire : SDIS 77 · Sources : BDIFF, Météo des forêts, MOS, artificialisation")
 page = st.sidebar.radio("Page", ["1. Où ?", "2. Quand ?", "3. L'indice Météo des forêts",
-                                 "4. Où et quand cibler ?", "5. Limites"])
+                                 "4. Où et quand cibler ?", "5. Recommandation et ROI", "6. Limites"])
 st.sidebar.divider()
 choix_dep = st.sidebar.selectbox(
     "Département", ["77"] + [c for c in dd["code_dep"] if c != "77"] + ["Île-de-France (8 dép.)"],
@@ -68,7 +74,7 @@ fi = fi_all[fi_all["code_dep"].isin(deps) & fi_all["annee"].between(*annees)]
 dc = dc_all[dc_all["code_dep"].isin(deps)]
 libelle_zone = "l'Île-de-France" if len(deps) > 1 else noms_dep.get(deps[0], deps[0])
 
-if fi.empty and page != "5. Limites":
+if fi.empty and page not in ("5. Recommandation et ROI", "6. Limites"):
     st.warning(f"Aucun incendie recensé pour {libelle_zone} sur {annees[0]}-{annees[1]}.")
 
 
@@ -324,7 +330,92 @@ elif page == "4. Où et quand cibler ?":
         st.plotly_chart(fig, width="stretch")
 
 
-# ================================================================ 5. LIMITES
+# ================================================================ 5. RECOMMANDATION ET ROI
+elif page == "5. Recommandation et ROI":
+    st.title("Recommandation 2027 et ROI prévisionnel")
+    st.caption("Seine-et-Marne, référence 2012-2025 (indépendante des filtres de la barre latérale) · "
+               "calcul : pipeline/roi.py · dossier : kpi/05_dossier_roi.md")
+    st.markdown("""
+1. **Dix communes prioritaires** (73 % des feux du 77), en commençant par **Fontainebleau** (51 %) ; les neuf autres servent de témoins en 2027.
+2. **Avril à août, 12 h-18 h, mercredis et dimanches** à Fontainebleau : 43 jours, 258 heures-équipe.
+3. **Météo des forêts en appui, pas en déclencheur** : au seuil orange, aucun des 30 jours avec feu de 2024-2025 n'était annoncé.
+4. **Évaluer** à l'automne 2027 et décider fin 2029, par rapport à la référence 2012-2025 et aux communes témoins.
+""")
+    expo = roi.exposition(fi_all)
+    feux_saison, ha_feu = roi.taux_de_base(expo)
+    jours = roi.jours_pilote(roi.HORIZON[0])
+    k = st.columns(4)
+    k[0].metric("Feux du créneau (2012-2025)", nb(expo["pilote_feux_creneau"].sum()),
+                help="Fontainebleau, avril-août, 12 h-18 h, mercredis et dimanches")
+    k[1].metric("Feux par saison", nb(feux_saison, 2))
+    k[2].metric("Surface brûlée par saison", f"{nb(feux_saison * ha_feu, 2)} ha")
+    k[3].metric("Surveillance par saison", f"{jours} j · {jours * 6} h-équipe")
+
+    st.subheader("Hypothèses")
+    scen = st.radio("Scénario de départ", list(roi.SCENARIOS), index=1, horizontal=True,
+                    help="Prudent : coûts hauts, aucun effet. Optimiste : indemnité SPV officielle, effet de 25 %.")
+    p = roi.parametres(scen)
+    c = st.columns(5)
+    p["effet"] = c[0].slider("Effet sur les feux du créneau (%)", 0, 100, int(100 * p["effet"]), 5,
+                             help="Hypothèse critique : non mesurable avant le pilote") / 100
+    p["cout_agent_h"] = c[1].number_input("Coût d'un agent (€/h)", 5.0, 80.0, float(round(p["cout_agent_h"], 2)), 1.0,
+                                          help="Indemnité SPV 2026 : 10,03 €/h (sous-officier + caporal)")
+    p["agents_par_equipe"] = c[2].number_input("Agents par équipe", 1, 6, int(p["agents_par_equipe"]))
+    p["cout_vehicule_h"] = c[3].number_input("Véhicule (€/h)", 0.0, 100.0, float(p["cout_vehicule_h"]), 5.0)
+    p["cout_intervention"] = c[4].number_input("Intervention évitée (€/feu)", 0.0, 20000.0,
+                                               float(p["cout_intervention"]), 100.0)
+
+    ech = roi.echeancier(p, expo, jours)
+    cout, benef = ech["cout"].sum(), ech["benefice"].sum()
+    retour = ech.loc[ech["cumul_net"] >= 0, "saison"]
+    evites = p["effet"] * feux_saison * len(roi.HORIZON)
+    k = st.columns(5)
+    k[0].metric("Coût sur 3 saisons", f"{nb(cout)} €")
+    k[1].metric("Bénéfice sur 3 saisons", f"{nb(benef)} €", help=f"{nb(evites, 2)} feu(x) évité(s) en espérance")
+    k[2].metric("ROI", pct((benef - cout) / cout))
+    k[3].metric("Délai de retour", str(int(retour.iloc[0])) if len(retour) else "Non atteint")
+    k[4].metric("Valeur d'un feu évité nécessaire", f"{nb(cout / evites)} €" if evites else "—",
+                help=f"Valeur actuelle : {nb(roi.valeur_feu_evite(p, ha_feu))} € "
+                     f"(intervention + {nb(ha_feu, 2)} ha × {nb(roi.VALEUR_HECTARE)} €)")
+
+    g, d = st.columns(2)
+    fig = go.Figure()
+    fig.add_bar(x=ech["saison"], y=-ech["cout"], name="Coûts", marker_color=GRIS)
+    fig.add_bar(x=ech["saison"], y=ech["benefice"], name="Bénéfices", marker_color=ORANGE)
+    fig.add_scatter(x=ech["saison"], y=ech["cumul_net"], name="Cumul net", mode="lines+markers",
+                    line=dict(color=ROUGE, width=3))
+    fig.add_hline(y=0, line_color="black", line_width=1)
+    fig.update_layout(title="Échéancier (€)", barmode="relative", height=380, xaxis=dict(dtick=1),
+                      legend=dict(orientation="h", y=-0.15))
+    g.plotly_chart(fig, width="stretch")
+
+    valeurs = [1_000, 5_000, 10_000, 25_000, 50_000, 75_000, 100_000, 150_000, 200_000, 300_000]
+    sens = pd.DataFrame({"Valeur d'un feu évité (€)": valeurs,
+                         "ROI": [(p["effet"] * feux_saison * len(roi.HORIZON) * v - cout) / cout for v in valeurs]})
+    fig = px.line(sens, x="Valeur d'un feu évité (€)", y="ROI", markers=True, color_discrete_sequence=[ROUGE],
+                  title=f"Sensibilité : ROI selon la valeur d'un feu évité (effet {p['effet']:.0%})")
+    fig.add_hline(y=0, line_dash="dash", line_color="black")
+    fig.add_vline(x=roi.valeur_feu_evite(p, ha_feu), line_dash="dot", line_color=GRIS,
+                  annotation_text="valeur retenue", annotation_position="top left")
+    fig.update_layout(height=380, yaxis_tickformat=".0%", xaxis_type="log")
+    d.plotly_chart(fig, width="stretch")
+
+    st.subheader("Trois scénarios")
+    t = roi.scenarios(expo)
+    st.dataframe(pd.DataFrame({
+        "Scénario": t["scenario"], "Effet": t["effet_pct"].map(lambda v: f"{v:.0f} %"),
+        "Coût 3 saisons": t["cout_total_3_saisons"].map(lambda v: f"{nb(v)} €"),
+        "Feux évités": t["feux_evites_3_saisons"].map(lambda v: nb(v, 2)),
+        "Bénéfice 3 saisons": t["benefice_3_saisons"].map(lambda v: f"{nb(v)} €"),
+        "ROI": (t["roi_pct"] / 100).map(pct),
+        "Hectares à éviter pour rentabiliser": t["hectares_a_eviter_pour_rentabilite"].map(lambda v: nb(v, 1))}),
+        hide_index=True, width="stretch")
+    st.caption("Statut des chiffres : feux et surfaces calculés sur data/mart ; indemnité SPV (arrêté du 29/09/2026) "
+               "et valeur ONF de l'hectare (8 550 €) sourcées ; autres coûts et effets = hypothèses à remplacer "
+               "par les données du SDIS 77. Le ROI est prévisionnel : le pilote n'a pas eu lieu.")
+
+
+# ================================================================ 6. LIMITES
 else:
     st.title("Limites — ce que ces chiffres ne disent pas")
     st.markdown("""

@@ -169,7 +169,7 @@ Schéma Mermaid et modèle en étoile : `docs/architecture.md`.
 | Données nettoyées | Types, formats, doublons, manquants | `data/clean/` : incendies, MDF harmonisée avec dates de validité, artificialisation IDF, MOS agrégé par commune ; contrôles RQ1–RQ10 | Python / pandas (`pipeline/clean.py`, `quality.py`) | Q1–Q4 |
 | Données consolidées | Sources croisées au même grain | `fait_incendies` (feu + niveau MDF prévu du jour) ; `fait_jour_departement` (département × jour : niveaux J+1/J+2 + feux) ; `dim_commune` (artificialisation + forêt + feux) | `pipeline/mart.py` | Q1 (commune), Q2 (feu daté), Q3 (jour × département) |
 | Données prêtes pour l'analyse | Ce que lisent les indicateurs | `data/mart/` (étoile : 2 faits, 4 dimensions) ; `kpi/resultats/` | `pipeline/kpi.py` | Q1–Q4 |
-| Restitution | Ce que lit le commanditaire | Tableau de bord Streamlit (5 pages), fiches d'indicateurs | Streamlit (`restitution/app.py`, D-018) | Q1–Q4 |
+| Restitution | Ce que lit le commanditaire | Tableau de bord Streamlit (6 pages), fiches d'indicateurs | Streamlit (`restitution/app.py`, D-018) | Q1–Q4 |
 
 Hypothèses : une chaîne locale de fichiers CSV et de scripts Python suffit au volume (moins de 50 000 lignes hors MOS). Pas de base de données ni d'outil d'orchestration : un seul point d'entrée (`run_pipeline.py`) et des tests (`tests/`). Les jointures respectent le grain (feu, commune, département × jour) et ne se font jamais sur un nom.
 
@@ -194,7 +194,7 @@ Hypothèses : une chaîne locale de fichiers CSV et de scripts Python suffit au 
 | Données brutes archivées et profilées | Brutes / qualité | Responsable qualité | 01/12/2026 | `docs/qualite/profil-sources.md` généré par `scripts/profil_sources.py` |
 | Nettoyage et clés | Nettoyées | Responsable pipeline | 04/12/2026 | `pytest` : `test_cle_incendie_unique`, `test_codes_geographiques_formates`, `test_mdf_harmonise` passent |
 | Consolidation au grain | Consolidées | Responsable pipeline | 07/12/2026 | `test_grain_fait_jour_departement` passe (0 doublon, 39 feux IDF comptés) ; `data/mart/` chargé |
-| Indicateurs et restitution v0 | Analyse / restitution | Chaque membre sur sa question ; cheffe de projet coordonne | 09/12/2026 | `kpi/resultats/` à jour ; tableau de bord Streamlit `restitution/app.py` (5 pages) |
+| Indicateurs et restitution v0 | Analyse / restitution | Chaque membre sur sa question ; cheffe de projet coordonne | 09/12/2026 | `kpi/resultats/` à jour ; tableau de bord Streamlit `restitution/app.py` (6 pages) |
 | Relecture, fusion, répétition | Livraison | Tous | 10–11/12/2026 | PR fusionnées ; tag `v1.0` ; démo `python run_pipeline.py` en direct |
 
 ## 13. Glossaire
@@ -210,16 +210,18 @@ Jeu d'indicateurs du groupe : `kpi/01_diagnostic_objectifs.md` (objectifs O1 à 
 | O2 (Q3) | **I1** Jours avec feu recensé restant sous le seuil (KPI principal) | jours-départements avec feu et niveau < N / jours-départements avec feu | département × jour | saisons 2024–2025, J+1 et J+2 | BDIFF × MDF | > 50 % : le niveau MDF ne suffit pas à décider des renforts |
 | O2 (Q3) | G1 Jours signalés sans feu recensé (garde-fou) | jours ≥ N sans feu / jours ≥ N | département × jour | 2024–2025 | BDIFF × MDF | > 80 % : ne pas abaisser N |
 | O2 (Q3) | G2 Part des jours signalés (charge) | jours ≥ N / jours évalués | département × jour | 2024–2025 | MDF | à comparer entre seuils |
-| O1 (Q1) | I4 Part des feux dans les communes sélectionnées | feux dans la liste / feux du 77 | commune | 2006–2025 | BDIFF, MOS, artificialisation | ≥ 70 % avec 10 communes : cibler ces communes |
-| O1 (Q2) | I5 Part des feux estivaux dans une plage horaire | feux de juin-septembre dans la plage / feux de juin-septembre | feu | 2006–2025 | BDIFF | à fixer avec le SDIS |
+| O1 (Q1) | I4 Part des feux dans les communes sélectionnées | feux dans la liste / feux du 77 | commune | 2012–2025 (premier feu du 77 en 2012) | BDIFF, MOS, artificialisation | ≥ 70 % avec 10 communes : cibler ces communes |
+| O1 (Q2) | I5 Part des feux estivaux dans une plage horaire | feux de juin-septembre dans la plage / feux de juin-septembre | feu | 2012–2025 | BDIFF | à fixer avec le SDIS |
 | O1 (Q4) | I2 Couverture spatio-temporelle par un dispositif | feux couverts / feux éligibles | feu | saison 2027 | SDIS (non reçu) | approchée par les scénarios de ciblage (page 4 du tableau de bord) |
 | O3 | I3 Feux majeurs dans les zones prioritaires | voir fiche I3 | commune × saison | 2027 | BDIFF + liste Z10 | à fixer avec le SDIS |
 
 Indicateur souhaité mais impossible : coût par feu évité (aucun budget ni coût, D-015) → on publie l'effort en temps et on demande les coûts au SDIS.
 
+Plan d'attribution du pilote 2027 (référence 2012-2025, bruit, communes témoins) : `kpi/03_attribution.md` (D-020). Classement des objectifs et recommandations : `kpi/04_classement_objectifs.md` (D-021, D-022). ROI prévisionnel : `kpi/05_dossier_roi.md` (D-023).
+
 ## Restitution
 
-Tableau de bord Streamlit (`restitution/app.py`, D-018), 5 pages.
+Tableau de bord Streamlit (`restitution/app.py`, D-018), 6 pages.
 
 | Indicateurs | Lecteur | Décision qu'ils éclairent | Forme | Ce qu'elle laisse invisible |
 |---|---|---|---|---|
@@ -227,6 +229,7 @@ Tableau de bord Streamlit (`restitution/app.py`, D-018), 5 pages.
 | I4 | Chefs de centre | Zones de prévention | Page 1 : carte des communes et classement | Fréquentation, accès, type de végétation |
 | I5 | Chefs de centre | Calendrier des patrouilles | Page 2 : colonnes par mois et par heure | Heure réelle de départ |
 | Scénarios (approche de I2) | Direction | Organisation des moyens | Page 4 : nuage effort / couverture | Coûts, effectifs |
+| Coûts, bénéfices, ROI du pilote | Direction | Lancer ou non le pilote 2027 | Page 5 : recommandations, réglage des hypothèses, échéancier, sensibilité | Coûts réels du SDIS, effet réel du pilote |
 
 ## 14. Limites connues
 

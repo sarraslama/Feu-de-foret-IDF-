@@ -22,7 +22,7 @@ Projet HETIC MD5 — UE01 *Stratégie business data-driven* (Modélisation et pi
 | Q3 | Quelle est l'ampleur des faux positifs et faux négatifs de la Météo des forêts selon le seuil (2, 3 ou 4) ? |
 | Q4 | Quel ciblage (communes × mois × créneau) couvre le plus de feux pour le moins d'effort ? |
 
-## Premiers résultats (Seine-et-Marne, feux recensés BDIFF 2006–2025)
+## Premiers résultats (Seine-et-Marne, feux recensés BDIFF 2012–2025)
 
 - **Q1** — 293 feux (84 % de l'IDF). Fontainebleau : 51 % des feux et 59 % de la surface brûlée ; 10 communes = 73 % des feux. Les communes touchées sont deux fois plus boisées (médiane 24,9 % contre 13,2 %).
 - **Q2** — 59 % des alertes entre 12h et 18h ; 79 % des feux d'avril à août ; **36 % des feux hors de la saison Météo des forêts** (juin–septembre), surtout au printemps.
@@ -30,6 +30,17 @@ Projet HETIC MD5 — UE01 *Stratégie business data-driven* (Modélisation et pi
 - **Q4** — Surveiller toutes les communes de mars à septembre entre 10h et 20h couvre 76 % des feux passés pour 24 % du temps de l'année.
 
 Indicateurs : `kpi/01_diagnostic_objectifs.md` (objectifs et KPI du groupe) et `kpi/02_valeurs_de_reference.md` (valeurs calculées) · limites : `docs/specification.md`, section 14.
+
+## Recommandation 2027 et ROI prévisionnel
+
+Objectif de rang 1 : **O1, couverture des feux dans l'espace et le temps** (classement : `kpi/04_classement_objectifs.md`).
+
+1. **Dix communes prioritaires** (73 % des feux du 77), en commençant par **Fontainebleau** (51 %) ; les neuf autres servent de témoins en 2027.
+2. **Avril à août, 12 h-18 h, mercredis et dimanches** : 43 jours, 258 heures-équipe.
+3. **Météo des forêts en appui, pas en déclencheur** : au seuil orange, aucun jour avec feu de 2024-2025 n'était annoncé.
+4. **Évaluation** à l'automne 2027, décision fin 2029, par rapport à la référence 2012-2025 et aux communes témoins (`kpi/03_attribution.md`).
+
+Coût sur 3 saisons : **63 k€** au scénario central (32 à 90 k€). Le créneau visé brûle 1,1 ha par saison : le ROI monétaire est négatif dans les trois scénarios (−73 % à −100 %) et ne devient positif que si le pilote empêche un feu majeur. Détail : `kpi/05_dossier_roi.md` ; simulation : page 5 du tableau de bord.
 
 ## Lancer le pipeline
 
@@ -65,12 +76,15 @@ Le pipeline s'arrête si une règle de qualité **bloquante** échoue (RQ1, RQ2,
 ├── kpi/
 │   ├── 01_diagnostic_objectifs.md   diagnostic, objectifs O1-O3, KPI du groupe (I1 principal)
 │   ├── 02_valeurs_de_reference.md   valeurs mesurées de I1, G1, G2, I4, I5
+│   ├── 03_attribution.md            référence, bruit, communes témoins du pilote
+│   ├── 04_classement_objectifs.md   classement O1-O3, reports, recommandations 2027
+│   ├── 05_dossier_roi.md            coûts, bénéfices, ROI, échéancier, sensibilité
 │   ├── individuels/                 contributions KPI1 à KPI4
 │   └── resultats/                   indicateurs calculés (CSV)
 └── docs/
     ├── specification.md         plan du projet (questions Q1–Q4 = référence)
     ├── architecture.md          schéma Mermaid, modèle en étoile, stack
-    ├── journal-des-decisions.md décisions D-001 à D-019
+    ├── journal-des-decisions.md décisions D-001 à D-023
     ├── glossaire.md
     ├── analyse/                 analyse collective et analyses individuelles de la commande
     ├── sources/                 fiches de référence, inventaire, matrice (+ individuelles/)

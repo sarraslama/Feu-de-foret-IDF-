@@ -54,6 +54,18 @@ Une section par terme, dans l'ordre alphabétique. Un terme n'est jamais supprim
 - **Origine de la définition :** codification INSEE, décision du groupe
 - **Ajouté par :** Groupe (auteur à préciser), 2026-11-19
 
+## Communes témoins (groupe de comparaison)
+
+- **Définition :** communes non concernées par le pilote mais comparables, dont l'évolution sert à isoler l'effet du pilote.
+- **Sources et colonnes :** `pipeline/roi.py` (`communes_temoins`), `kpi/resultats/roi_exposition_creneau_77.csv`.
+- **Divergences :** choisir les témoins après avoir vu les résultats fausse la comparaison.
+- **Règle retenue :** les 9 communes classées 2 à 10 dans le 77 (nombre de feux 2012-2025), liste figée avant 2027 (D-020).
+- **Unité ou granularité :** commune × saison.
+- **Exemple :** Nemours, Noisy-sur-École, Larchant… ; corrélation des feux annuels avec Fontainebleau : 0,72.
+- **Statut :** validé
+- **Origine de la définition :** cours KPI, séance 3
+- **Ajouté par :** Sarra Slama, 2026-12-10
+
 ## Couches de données (brutes, nettoyées, consolidées, prêtes pour l'analyse)
 
 - **Définition :** étapes successives du pipeline : les fichiers tels que reçus (brutes), corrigés dans leurs formats (nettoyées), croisés au même grain (consolidées), puis organisés pour les indicateurs (prêtes pour l'analyse).
@@ -65,6 +77,18 @@ Une section par terme, dans l'ordre alphabétique. Un terme n'est jamais supprim
 - **Statut :** validé
 - **Origine de la définition :** cours de modélisation, décision du groupe
 - **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Créneau du pilote
+
+- **Définition :** période surveillée par le pilote 2027 : avril à août, première alerte entre 12 h et 18 h, mercredis et dimanches.
+- **Sources et colonnes :** `fait_incendies` (`mois`, `heure`, `jour_semaine`) ; `pipeline/roi.py`.
+- **Divergences :** l'heure de première alerte n'est pas l'heure de départ du feu.
+- **Règle retenue :** 18 h exclue ; `jour_semaine` 2 = mercredi, 6 = dimanche.
+- **Unité ou granularité :** feu.
+- **Exemple :** Fontainebleau, 2012-2025 : 26 feux dans le créneau, 1,86 par saison.
+- **Statut :** validé
+- **Origine de la définition :** méthodologie du projet
+- **Ajouté par :** Sarra Slama, 2026-12-10
 
 ## Danger élevé (Météo des forêts)
 
@@ -89,6 +113,18 @@ Une section par terme, dans l'ordre alphabétique. Un terme n'est jamais supprim
 - **Statut :** validé
 - **Origine de la définition :** historique des incendies, décision du groupe
 - **Ajouté par :** Groupe (auteur à préciser), 2026-11-19
+
+## Délai de retour
+
+- **Définition :** première période où le cumul des flux nets (bénéfices − coûts) devient positif.
+- **Sources et colonnes :** `kpi/resultats/roi_echeancier_central.csv`.
+- **Divergences :** ne pas le confondre avec l'horizon, qui est la période de calcul du ROI.
+- **Règle retenue :** calculé saison par saison sur l'horizon 2027-2029.
+- **Unité ou granularité :** saison.
+- **Exemple :** pilote central : jamais atteint sur 2027-2029 (cumul −60 178 €).
+- **Statut :** validé
+- **Origine de la définition :** cours KPI, séance 4
+- **Ajouté par :** Sarra Slama, 2026-12-10
 
 ## Département
 
@@ -174,6 +210,18 @@ Une section par terme, dans l'ordre alphabétique. Un terme n'est jamais supprim
 - **Origine de la définition :** documentation Météo-France
 - **Ajouté par :** Sarra Slama, 2026-12-07
 
+## Hypothèse critique
+
+- **Définition :** paramètre au statut « hypothèse » dont la plus petite variation fait basculer la décision.
+- **Sources et colonnes :** `kpi/resultats/roi_sensibilite.csv`.
+- **Divergences :** c'est presque toujours un bénéfice, donc le chiffre le moins sourcé.
+- **Règle retenue :** un paramètre varie à la fois, depuis le scénario central.
+- **Unité ou granularité :** selon le paramètre.
+- **Exemple :** valeur d'un feu évité : le ROI devient positif au-delà d'environ 114 k€ par feu.
+- **Statut :** validé
+- **Origine de la définition :** cours KPI, séance 4
+- **Ajouté par :** Sarra Slama, 2026-12-10
+
 ## Indice
 
 - **Définition :** valeur calculée qui résume un niveau de danger ; il ne prédit pas qu'un feu va se produire.
@@ -221,6 +269,30 @@ Une section par terme, dans l'ordre alphabétique. Un terme n'est jamais supprim
 - **Statut :** validé
 - **Origine de la définition :** jeu d'indicateurs collectif (`kpi/01_diagnostic_objectifs.md`)
 - **Ajouté par :** Sarra Slama, 2026-12-07
+
+## Plafond du bénéfice
+
+- **Définition :** bénéfice obtenu si le pilote évitait tous les feux historiques du créneau (effet = 100 %).
+- **Sources et colonnes :** `kpi/resultats/roi_plafond.csv`.
+- **Divergences :** un plafond n'est pas une prévision.
+- **Règle retenue :** calculé sur la couche nettoyée, référence 2012-2025.
+- **Unité ou granularité :** € ; feux ; hectares, sur l'horizon.
+- **Exemple :** 5,6 feux et 3,3 ha sur 3 saisons, soit 31 318 € au scénario central.
+- **Statut :** validé
+- **Origine de la définition :** cours KPI, séance 4
+- **Ajouté par :** Sarra Slama, 2026-12-10
+
+## ROI prévisionnel
+
+- **Définition :** rapport (bénéfices − coûts) / coûts d'une recommandation non encore mise en œuvre, sur un horizon écrit.
+- **Sources et colonnes :** `pipeline/roi.py`, `kpi/05_dossier_roi.md`.
+- **Divergences :** un ROI sans horizon ni statut des chiffres n'est pas interprétable.
+- **Règle retenue :** horizon de 3 saisons ; chaque chiffre est sourcé, calculé ou hypothèse (D-023).
+- **Unité ou granularité :** %.
+- **Exemple :** pilote de Fontainebleau, scénario central : −95 %.
+- **Statut :** validé
+- **Origine de la définition :** cours KPI, séance 4
+- **Ajouté par :** Sarra Slama, 2026-12-10
 
 ## Saison MDF
 
